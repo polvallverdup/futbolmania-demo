@@ -1,0 +1,851 @@
+<title>Futbolmania · Tienda de fútbol</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="App móvil de Futbolmania, la tienda de fútbol de Barcelona, con el logo negro y amarillo de la marca. Portada con banners de lanzamientos y Navidad, compra por equipo y tiendas de marca. Catálogo de balones, botas, camisetas, ropa, porteros, espinilleras, fútbol sala y accesorios con precios, ofertas, precio de socio y códigos, búsqueda y filtros por marca, ficha de producto, bolsa, tiendas y ayuda. Modo claro y oscuro.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;600;700;800;900&family=Roboto:wght@400;500;700;900&display=swap">
+<style>
+/* Concept: identidad del logo (negro, amarillo balón, blanco) con tipografía redondeada pesada y minúsculas. */
+:root{
+  --bg:#FFFFFF; --fg:#0A0A0A; --muted:#5F5F58; --tile:#F2F2EC; --line:#E1E1D8;
+  --accent:#EBE717; --on-accent:#0A0A0A; --sale:#0A0A0A;
+  --f:"Roboto",Arial,Helvetica,system-ui,sans-serif; --display:"Roboto Condensed","Arial Narrow",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A0A0A; --fg:#FFFFFF; --muted:#A5A59B; --tile:#1B1B18; --line:#2B2B27; --sale:#EBE717; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A0A0A; --fg:#FFFFFF; --muted:#A5A59B; --tile:#1B1B18; --line:#2B2B27; --sale:#EBE717; color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{height:100%;min-height:100%;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f);font-size:15px;line-height:1.4;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.g{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+a{color:inherit}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.app{height:100dvh;min-height:0;max-height:100dvh;width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;position:relative;min-width:0;overflow:hidden;background:var(--bg)}
+@media(min-width:520px){.app{border-inline:1px solid var(--line);box-shadow:0 0 40px #0000000d}}
+@media(max-width:360px){.g{padding-left:12px;padding-right:12px}.hero h1{font-size:clamp(39px,14vw,54px)}.assistant-hints{gap:5px}.assistant-hints button{font-size:10px;padding:6px 8px}.tab{font-size:10px}}
+@media(max-height:650px){.assistant-panel{max-height:48dvh;bottom:calc(68px + env(safe-area-inset-bottom,0px))}.assistant-log{min-height:75px;padding:9px}.assistant-hints{max-height:58px}}
+@media(orientation:landscape) and (max-height:520px){.app{max-width:760px}.assistant-panel{max-height:65dvh;width:min(520px,calc(100% - 24px));bottom:calc(60px + env(safe-area-inset-bottom,0px))}.assistant-launch{width:46px;height:46px;bottom:calc(64px + env(safe-area-inset-bottom,0px))}.hero{padding-block:16px 18px}.hero h1{font-size:clamp(34px,8vw,52px)}}
+@media(prefers-reduced-motion:no-preference){.card,.catt,.account-tile,.shop{transition:transform .22s ease,box-shadow .22s ease}.card:active,.catt:active,.account-tile:active{transform:scale(.975)}.assistant-launch{animation:assistantPulse 3.6s ease-in-out infinite}@keyframes assistantPulse{0%,100%{box-shadow:0 5px 22px #0004,0 0 0 0 #ebe71744}50%{box-shadow:0 5px 22px #0004,0 0 0 7px #ebe71700}}}
+
+header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:8px;background:#000;color:#fff}
+header.top img{height:26px;width:auto;display:block;max-width:60vw}
+.hdr-r{display:flex;align-items:center;gap:2px}
+.iconbtn{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;transition:background .2s,transform .15s}
+.iconbtn:active{transform:scale(.88);background:rgba(128,128,128,.25)}
+.iconbtn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header .iconbtn{color:#fff}
+.badge{position:absolute;top:2px;right:0;min-width:18px;height:18px;border-radius:9px;background:#EBE717;color:#0A0A0A;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.badge.bump{animation:bump .4s}
+@keyframes bump{40%{transform:scale(1.55)}}
+
+main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+main::-webkit-scrollbar{display:none}
+.view[hidden]{display:none}
+.view.enter>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+.hero{position:relative;background:#000;color:#fff;overflow:hidden;padding-block:26px 30px;isolation:isolate}
+.hero .ball{position:absolute;right:-90px;bottom:-70px;width:260px;height:260px;z-index:-1;opacity:.28;animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.kicker{font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#EBE717}
+.hero h1{font-weight:900;font-size:clamp(46px,15vw,70px);line-height:.95;margin:10px 0 18px;letter-spacing:-.02em;max-width:7em}
+.hero h1 span{display:block;overflow:hidden}
+.hero h1 span i{display:block;font-style:normal;animation:slideup .8s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--d,0)*120ms)}
+.hero h1 b{color:#EBE717;font-weight:900}
+@keyframes slideup{from{transform:translateY(105%)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 26px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:15px;text-decoration:none;transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.95)}
+.btn.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.block{width:100%}
+.ticker{background:var(--accent);color:var(--on-accent);overflow:hidden;white-space:nowrap;padding:8px 0}
+.ticker div{display:inline-block;animation:slide 32s linear infinite;font-weight:900;font-size:15px;letter-spacing:.04em}
+.ticker span{padding:0 14px}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+
+.car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px max(16px,env(safe-area-inset-right,0px)) 4px max(16px,env(safe-area-inset-left,0px));scroll-padding-left:max(16px,env(safe-area-inset-left,0px));scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.slide{flex:0 0 88%;scroll-snap-align:start;aspect-ratio:16/12;border-radius:22px;padding:18px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;isolation:isolate;text-align:left;min-width:0}
+.slide .art{position:absolute;right:-6%;top:-4%;width:44%;transform:rotate(-12deg);z-index:-1;animation:floaty 6s ease-in-out infinite}
+@keyframes floaty{50%{transform:rotate(-8deg) translateY(-8px)}}
+.slide small{font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:11px;opacity:.85}
+.slide b{font-weight:900;font-size:27px;line-height:1;max-width:8em;margin-top:4px;letter-spacing:-.01em}
+.slide .go{margin-top:12px;align-self:flex-start;padding:8px 16px;border-radius:999px;font-weight:800;font-size:13px}
+.dots{display:flex;justify-content:center;gap:6px;padding:10px 0 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:width .3s,background .3s}
+.dots i.on{width:22px;border-radius:4px;background:var(--fg)}
+.bt{position:relative}
+.bt b{font-size:24px}
+h2{font-weight:900;font-size:28px;margin:28px 0 12px;line-height:1.05;letter-spacing:-.01em}
+h2.first{margin-top:14px}
+.h-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.h-row button,.h-row a{font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:max(16px,env(safe-area-inset-left,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:4px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.promo{margin-top:22px;background:var(--tile);padding-block:18px}
+.promo p{margin:0 0 12px;color:var(--muted)}
+.codes{display:flex;gap:8px;flex-wrap:wrap}
+.code{border:2px dashed var(--fg);border-radius:8px;padding:8px 14px;font-weight:900;font-size:18px;letter-spacing:.04em;transition:background .2s,color .2s}
+.code:active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.catt{background:var(--tile);border-radius:16px;padding:14px 12px 10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;min-height:108px;transition:transform .15s;text-decoration:none;color:inherit;position:relative;overflow:hidden}
+.catt:active{transform:scale(.96)}
+.catt svg{width:70px;height:44px;align-self:flex-end}
+.catt b{font-weight:900;font-size:20px;line-height:1.05}
+.catt small{color:var(--muted);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags a{padding:8px 14px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--line);font-weight:700;font-size:14px;text-decoration:none}
+.tags a:active{background:var(--accent);color:var(--on-accent)}
+.list{border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:16px;text-decoration:none;width:100%;text-align:left}
+.row svg{flex:0 0 20px;width:20px;height:20px;stroke:var(--fg);fill:none;stroke-width:2.2;transition:transform .2s}
+.row:active svg{transform:translateX(6px)}
+.brands{display:flex;flex-wrap:wrap;gap:6px 18px}
+.brands a{font-weight:900;font-size:20px;color:var(--muted);text-decoration:none}
+.member{background:#000;color:#fff;padding-block:26px;margin-top:26px}
+.member h3{font-weight:900;font-size:36px;line-height:1;margin:0 0 8px;color:#EBE717}
+.member p{margin:0 0 16px;opacity:.85}
+.note{color:var(--muted);font-size:12.5px;margin:18px 0 24px}
+
+.search{display:flex;align-items:center;gap:10px;background:var(--tile);border-radius:999px;padding:0 16px;height:46px}
+.search svg{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round}
+.search input{flex:1;min-width:0;background:none;border:0;color:var(--fg);font:inherit;outline:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-block:10px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:8px 16px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--line);font-weight:700;font-size:14px;transition:background .2s,color .2s,transform .15s}
+.chip:active{transform:scale(.94)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.bar{display:flex;align-items:center;justify-content:space-between;padding-block:12px;color:var(--muted);font-size:14px}
+.bar select{background:var(--tile);color:var(--fg);border:0;border-radius:999px;padding:8px 12px;font:inherit;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px;padding-bottom:20px}
+.card{display:block;text-align:left;min-width:0;cursor:pointer;animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*35ms)}
+.photo{position:relative;aspect-ratio:1;background:var(--tile);border-radius:14px;display:grid;place-items:center;overflow:hidden}
+.photo svg.art{width:84%;max-height:84%;transition:transform .5s cubic-bezier(.2,.9,.2,1)}
+.photo img{width:100%;height:100%;object-fit:contain;background:#fff;padding:7%;display:block}.photo .no-photo{background:linear-gradient(135deg,#f3f3f0,#e8e8e3);color:#777;font-size:10px;letter-spacing:.06em}.photo .no-photo svg{display:none}
+.card:hover .photo svg.art{transform:scale(1.07) rotate(-4deg)}
+.pct{position:absolute;left:8px;top:8px;background:var(--accent);color:var(--on-accent);font-weight:900;font-size:12px;padding:3px 8px;border-radius:999px}
+.fav{position:absolute;right:4px;top:4px;width:38px;height:38px;display:grid;place-items:center}
+.fav svg{width:22px;height:22px;stroke:var(--fg);fill:none;stroke-width:2;transition:transform .25s cubic-bezier(.3,2,.5,1)}
+.fav[aria-pressed="true"] svg{fill:var(--accent);stroke:var(--fg);transform:scale(1.2)}
+.brand{margin-top:8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.nm{font-weight:700;line-height:1.2;margin:1px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.col{color:var(--muted);font-size:13px}
+.prices{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:6px}
+.now{font-weight:900;font-size:17px;font-variant-numeric:tabular-nums}
+.now.sale{color:var(--sale)}
+.was{color:var(--muted);text-decoration:line-through;font-size:14px;font-variant-numeric:tabular-nums}
+.socio{font-size:13px;color:var(--muted);margin-top:2px}
+.empty{text-align:center;color:var(--muted);padding:32px 10px}
+
+.shop{padding-block:22px;border-bottom:1px solid var(--line)}
+.shop .tag{font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;background:var(--accent);color:var(--on-accent);display:inline-block;padding:3px 10px;border-radius:999px}
+.shop h3{font-weight:900;font-size:32px;margin:8px 0 4px;line-height:1}
+.shop p{margin:4px 0;color:var(--muted)}
+.shop dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:14px 0}
+.shop dt{font-weight:800}.shop dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:16px 0;font-weight:900;font-size:22px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary svg{width:20px;height:20px;stroke:var(--fg);fill:none;stroke-width:2.4;transition:transform .25s}
+details[open] summary svg{transform:rotate(180deg)}
+details .body{padding-bottom:14px;animation:rise .35s both}
+.pays{display:flex;flex-wrap:wrap;gap:8px}
+.pays span{padding:7px 12px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--line);font-weight:700;font-size:14px}
+.body p{margin:0 0 10px;color:var(--muted)}
+
+nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#000;color:#9a9a90;padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11.5px;font-weight:700;position:relative;transition:color .2s}
+.tab svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
+.tab[aria-current="page"]{color:#EBE717}
+.tab[aria-current="page"] svg{transform:translateY(-2px) scale(1.12)}
+
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;background:var(--bg);border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .4s cubic-bezier(.2,.9,.2,1);z-index:21;display:flex;flex-direction:column;overflow:hidden}
+.sheet.on{transform:none}
+.sheet .scroll{overflow-y:auto;padding-block:16px 10px}
+.sheet .foot{padding-block:12px max(14px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:grid;gap:8px}
+.sheet h2{margin:0 0 10px;font-size:30px}
+.close{position:absolute;right:max(8px,env(safe-area-inset-right,0px));top:8px;z-index:2;background:var(--bg);color:var(--fg)}
+.pd .photo{aspect-ratio:1.15;border-radius:0;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)))}
+.pd h3{font-weight:900;font-size:28px;line-height:1.05;margin:2px 0 6px}
+.sizes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.size{padding:12px 0;border-radius:10px;box-shadow:inset 0 0 0 2px var(--line);font-weight:800;transition:background .15s,color .15s}
+.size[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.lbl{font-weight:800;margin-top:18px;display:flex;justify-content:space-between}
+.lbl span{color:var(--muted);font-weight:600}
+.line{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.line .photo{aspect-ratio:1;border-radius:10px}
+.line small{color:var(--muted)}
+.qty{display:flex;align-items:center;gap:6px;margin-top:6px}
+.qty button{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);font-weight:800}
+.qty span{min-width:18px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.total b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.toast{position:absolute;left:0;right:0;bottom:84px;margin:auto;width:max-content;max-width:90%;background:var(--fg);color:var(--bg);padding:11px 18px;border-radius:999px;font-weight:700;z-index:30;opacity:0;transform:translateY(14px);transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.fly{position:fixed;z-index:99;pointer-events:none;border-radius:50%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.account-head{background:#090909;color:#fff;padding:20px;border-radius:14px;margin:12px 0 12px}.account-head h3{font-size:25px;line-height:1;margin:7px 0}.account-head p{color:#c8c8c8;font-size:13px;margin:0 0 14px}.account-kicker{font-size:10px;letter-spacing:.14em;color:#eee900;font-weight:900}.account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.account-tile{min-height:100px;text-align:left;background:var(--tile);border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;border:0;color:var(--fg)}.account-tile b{font-size:16px;font-weight:900}.account-tile span{font-size:12px;color:var(--muted);line-height:1.25}.account-tile strong{background:var(--accent);border-radius:20px;padding:1px 7px;font-size:12px}.favorites-panel{padding:14px;background:var(--tile);border-radius:12px;margin:12px 0}.favorites-panel h3{margin:0;font-size:20px}.favorites-panel .card{background:var(--bg);padding:8px;border-radius:10px}.catalog-status{font-size:12px;color:var(--muted);padding:10px 0 24px;line-height:1.45}
+.assistant-launch{position:absolute;right:14px;bottom:78px;z-index:18;background:#ebe717;color:#080808;border-radius:999px;padding:12px 16px;font-weight:900;box-shadow:0 6px 22px #0003}.assistant-panel{position:absolute;z-index:24;left:50%;right:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 24px));max-height:min(54dvh,470px);background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 42px #0005;display:none;flex-direction:column;overflow:hidden;transform:translateX(-50%)}.assistant-panel.on{display:flex;animation:assistantPop .28s cubic-bezier(.2,.8,.2,1) both}@keyframes assistantPop{from{opacity:0;translate:0 14px;scale:.98}to{opacity:1;translate:0 0;scale:1}}.assistant-top{background:#080808;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}.assistant-top b{font-size:17px}.assistant-top small{display:block;color:#c9c9c9;font-size:11px}.assistant-log{padding:14px;overflow:auto;min-height:130px;flex:1}.assistant-msg{padding:10px 12px;border-radius:12px;margin:0 0 9px;max-width:92%;font-size:14px;line-height:1.4;background:var(--tile)}.assistant-msg.user{margin-left:auto;background:#ebe717;color:#090909}.assistant-input{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.assistant-input input{min-width:0;flex:1;border:1px solid var(--line);background:var(--tile);color:var(--fg);border-radius:22px;padding:10px 13px;font:inherit}.assistant-input button{background:#ebe717;color:#090909;border-radius:22px;padding:0 16px;font-weight:900}.assistant-hints{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}.assistant-hints button{font-size:11px;border:1px solid var(--line);padding:6px 9px;border-radius:20px}
+.language-choice{gap:12px}.language-choice span{font-size:20px}.language-choice .flag-ca svg{width:26px;height:18px;display:block;border-radius:2px}.tab-label{display:block}
+
+
+/* Responsive refinements (last cascade so they apply on every device). */
+@media(max-width:360px){.g{padding-left:12px;padding-right:12px}.hero h1{font-size:clamp(39px,14vw,54px)}.assistant-hints{gap:5px}.assistant-hints button{font-size:10px;padding:6px 8px}.tab{font-size:10px}}
+@media(max-height:650px){.assistant-panel{max-height:48dvh;bottom:calc(68px + env(safe-area-inset-bottom,0px))}.assistant-log{min-height:75px;padding:9px}.assistant-hints{max-height:58px}}
+@media(orientation:landscape) and (max-height:520px){.app{max-width:760px}.assistant-panel{max-height:65dvh;width:min(520px,calc(100% - 24px));bottom:calc(60px + env(safe-area-inset-bottom,0px))}.assistant-launch{width:46px;height:46px;bottom:calc(64px + env(safe-area-inset-bottom,0px))}.hero{padding-block:16px 18px}.hero h1{font-size:clamp(34px,8vw,52px)}}
+@media(prefers-reduced-motion:no-preference){.card,.catt,.account-tile,.shop{transition:transform .22s ease,box-shadow .22s ease}.card:active,.catt:active,.account-tile:active{transform:scale(.975)}.assistant-launch{animation:assistantPulse 3.6s ease-in-out infinite}@keyframes assistantPulse{0%,100%{box-shadow:0 5px 22px #0004,0 0 0 0 #ebe71744}50%{box-shadow:0 5px 22px #0004,0 0 0 7px #ebe71700}}}
+
+/* Ficha de producto ampliada */
+.card .sku{font-size:9px;color:var(--muted);letter-spacing:.04em;margin:2px 0 4px}.pd .ref-code{display:inline-flex;align-items:center;gap:6px;margin:8px 0;padding:6px 9px;border-radius:5px;background:var(--tile);color:var(--muted);font:700 11px/1.2 "Roboto",sans-serif;letter-spacing:.04em}
+.pd .detail-block{border-top:1px solid var(--line);padding:13px 0}
+.pd .detail-block h4{font:800 16px "Roboto Condensed",sans-serif;margin:0 0 7px;text-transform:uppercase;letter-spacing:.04em}
+.pd .detail-block p{font-size:13px;line-height:1.5;color:var(--muted);margin:5px 0}
+.pd .stock-note{padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--tile);font-size:12px;line-height:1.45}
+.pd .size-guide{display:block;color:var(--fg);font-size:12px;font-weight:800;text-decoration:underline;margin:9px 0}
+.pd .related-row{display:flex;gap:10px;overflow-x:auto;padding:5px 0 12px;scroll-snap-type:x mandatory}
+.pd .related-item{flex:0 0 142px;scroll-snap-align:start;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--tile);color:var(--fg);text-align:left}
+.pd .related-item .photo{height:92px;margin:0 0 7px;background:var(--bg)}
+.pd .related-item b{display:block;font-size:11px;line-height:1.3}.pd .related-item small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+
+</style>
+
+<style>
+/* Correcciones de identidad tipográfica y selector de idioma */
+header.top{min-height:54px;gap:6px}header.top>img{max-width:min(54vw,197px);height:auto;max-height:28px;object-fit:contain}.hdr-r{flex:0 0 auto;min-width:0}.language-switch{font-family:"Roboto Condensed",Arial,sans-serif}
+@media(max-width:360px){header.top{gap:3px}header.top>img{max-width:48vw;max-height:25px}.hdr-r .iconbtn{width:34px;height:36px}.language-switch{padding:6px;min-width:31px}}
+/* Renovación visual Futbolmania */
+:root{--accent:#f0e900;--tile:#f4f4f1;--line:#deded8;--f:"Roboto",Arial,sans-serif;--display:"Roboto Condensed","Arial Narrow",Arial,sans-serif}
+body{font-family:var(--f)}
+h1,h2,h3,.nm,.now,.brand,.tab,.btn{font-family:var(--f)}
+h1,h2,h3,.kicker,.tab,.btn,.account-kicker{font-family:var(--display);letter-spacing:.015em}
+h2{font-size:25px;font-weight:900;letter-spacing:-.035em}
+.hero{padding-block:22px 24px;background:linear-gradient(115deg,#050505 0%,#171717 70%,#292929 100%)}
+.hero h1{font-size:clamp(38px,12vw,58px);letter-spacing:-.045em}
+.hero .ball{opacity:.13}
+.ticker{font-size:12px;letter-spacing:.08em}
+.ticker div{font-size:12px;font-weight:900}
+.car{padding-top:10px}
+.slide{border-radius:8px;aspect-ratio:16/8.5}
+.catt,.photo{border-radius:8px}
+.photo{background:#f5f5f3}
+.card:hover .photo img{transform:scale(1.045)}
+.photo img{object-fit:contain;padding:7%;transition:transform .35s ease}
+.brand{letter-spacing:.06em}
+.nm{font-weight:500;line-height:1.28}
+.now{font-size:18px}
+.chip{border-radius:5px}
+.search{border-radius:7px;background:var(--tile)}
+.btn{border-radius:5px;text-transform:uppercase;letter-spacing:.025em;font-size:13px;font-weight:900}
+.btn.ghost{border-radius:5px}.btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.4)}
+.filterline{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 0 8px}
+.filterline select{width:100%;min-width:0;background:var(--tile);border:1px solid var(--line);border-radius:6px;padding:10px;color:var(--fg);font:inherit;font-size:13px}
+.cat-arrow{font-size:23px;font-weight:400;color:#888;align-self:flex-end}.photo .no-photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:100%;height:100%;padding:12px;color:#777;text-align:center;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.photo .no-photo[hidden]{display:none}.photo .no-photo svg{width:30px;height:30px;stroke:#aaa;fill:none;stroke-width:1.5}
+.language-gate{position:absolute;inset:0;z-index:60;background:#090909;color:#fff;display:flex;align-items:center;justify-content:center;padding:26px;transition:opacity .35s,visibility .35s}
+.language-gate.off{opacity:0;visibility:hidden;pointer-events:none}
+.language-panel{width:100%;max-width:360px}
+.language-panel .fm-mark{font-size:34px;font-weight:900;letter-spacing:-.07em;margin-bottom:42px}
+.language-panel .fm-mark span{color:#f0e900}
+.language-panel h2{font-size:29px;line-height:1.05;margin:0 0 8px;color:#fff}
+.language-panel p{color:#aaa;margin:0 0 24px}
+.language-choice{display:flex;align-items:center;justify-content:space-between;width:100%;padding:18px 16px;border:1px solid #444;border-radius:6px;margin:9px 0;font-weight:800;text-align:left;transition:background .2s,border-color .2s}
+.language-choice:after{content:'→';font-size:20px;color:#f0e900}
+.language-choice:hover,.language-choice:focus{background:#202020;border-color:#f0e900}
+.language-switch{position:static;flex:0 0 auto;z-index:2;color:#fff;font-size:10px;text-decoration:none;border:1px solid #ffffff66;border-radius:5px;padding:7px 8px;background:#171717;letter-spacing:.04em;font-weight:900;min-width:34px;min-height:34px;line-height:1}
+.hdr-r{gap:3px}.hdr-r .iconbtn{width:38px;height:38px}
+@media(prefers-reduced-motion:reduce){.language-gate{transition:none}}
+
+/* Carrusel principal y personaje de ayuda */
+.promo-carousel{padding:10px 0 7px;background:var(--bg)}
+.promo-head{display:flex;align-items:center;justify-content:space-between;padding:0 16px 3px;font-size:10px;letter-spacing:.16em;font-weight:900;color:var(--muted)}
+.promo-head div{display:flex;gap:6px}.promo-head button{width:30px;height:30px;border-radius:50%;background:var(--tile);font-size:23px;line-height:1}
+.promo-carousel .car{padding-top:7px;padding-bottom:3px}.promo-carousel .slide{flex-basis:88%;min-height:145px}.promo-carousel .dots{padding-top:7px}.promo-carousel .dots button{width:7px;height:7px;padding:0;border-radius:8px;background:var(--line);transition:width .25s}.promo-carousel .dots button.on{width:22px;background:var(--fg)}
+.assistant-launch{position:absolute;right:14px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:18;width:54px;height:54px;padding:5px;border-radius:50%;background:#ebe717;box-shadow:0 5px 22px #0004;display:grid;place-items:center}
+.assistant-orbit{width:100%;height:100%;border-radius:50%;background:#080808;display:grid;place-items:center;overflow:hidden;border:2px solid #fff;box-shadow:inset 0 0 0 2px #ebe717}.fm-assistant-mark{position:relative;width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#343434,#080808 68%);color:#ebe717;font:900 23px/1 "Roboto Condensed",sans-serif;letter-spacing:-.08em;text-shadow:0 2px 0 #000}.fm-assistant-mark:before{content:"";position:absolute;width:24px;height:24px;border:1.5px solid #ebe717;border-radius:50%;opacity:.85}.fm-assistant-mark b{z-index:1}.fm-assistant-mark i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;right:8px;top:8px;box-shadow:-23px 24px 0 #ebe717}.fm-assistant-mini{font:900 16px/1 "Roboto Condensed",sans-serif;color:#ebe717;letter-spacing:-.08em;text-shadow:0 1px 0 #000}.assistant-online{position:absolute;width:13px;height:13px;border-radius:50%;right:0;bottom:1px;background:#25a45a;border:2px solid #fff}
+.assistant-nudge{position:absolute;z-index:17;right:84px;bottom:91px;max-width:235px;padding:11px 13px;border-radius:13px 13px 3px 13px;background:#111;color:#fff;font-size:12px;line-height:1.35;box-shadow:0 5px 20px #0003;opacity:0;transform:translateY(7px);pointer-events:none;transition:.25s}.assistant-nudge.on{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+.assistant-brand{display:flex;align-items:center;gap:10px}.assistant-mini-logo{width:34px;height:34px;border-radius:50%;background:#080808;border:1px solid #ebe717;display:grid;place-items:center;overflow:hidden}.assistant-mini-logo{background:radial-gradient(circle at 35% 25%,#343434,#080808 68%)}.assistant-hints{max-height:82px;overflow:auto}.assistant-hints button{background:var(--tile);border-radius:18px;padding:7px 10px}
+</style>
+<div class="app" id="app">
+  <header class="top g">
+    <img src="data:image/png;base64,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" alt="futbolmania" width="197" height="40">
+    <div class="hdr-r">
+      <button class="iconbtn" id="goSearch" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+      <button class="iconbtn" id="openCart" aria-label="Abrir bolsa">
+        <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="badge" id="badge" hidden>0</span>
+      </button>
+      <button class="language-switch" id="changeLanguage" type="button" aria-label="Cambiar idioma">ES</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="view" id="v-inicio">
+      <div class="hero">
+        <div class="g">
+          <div class="kicker">Ronda de Sant Pau 25 · Barcelona</div>
+          <h1><span><i style="--d:0">La tienda</i></span><span><i style="--d:1">de fútbol</i></span><span><i style="--d:2">más <b>grande</b></i></span><span><i style="--d:3">del mundo</i></span></h1>
+          <button class="btn" data-go="tienda">Ver catálogo</button>
+        </div>
+      </div>
+      <section class="promo-carousel" aria-label="Promociones y accesos destacados">
+        <div class="promo-head"><span>DESTACADOS</span><div><button type="button" id="promoPrev" aria-label="Promoción anterior">‹</button><button type="button" id="promoNext" aria-label="Promoción siguiente">›</button></div></div>
+        <div class="car" id="car"></div><div class="dots" id="dots" aria-label="Seleccionar promoción"></div>
+      </section>
+      <div class="ticker" aria-hidden="true"><div>2.000 m² DE FÚTBOL <span>·</span> RECOGIDA EN TIENDA <span>·</span> PAGO SEGURO <span>·</span> PRECIO DE SOCIO <span>·</span> 2.000 m² DE FÚTBOL <span>·</span> RECOGIDA EN TIENDA <span>·</span> PAGO SEGURO <span>·</span> PRECIO DE SOCIO <span>·</span></div></div>
+
+      <div class="g"><div class="h-row"><h2 class="first">Ofertas destacadas</h2><button data-sort="pct">Ver todas</button></div></div>
+      <div class="rail" id="hot"></div>
+      <div class="g"><div class="h-row"><h2>Novedades y favoritos</h2><button data-go="tienda">Ver catálogo</button></div></div>
+      <div class="rail" id="feat"></div>
+      <div class="g"><h2>Compra por equipo</h2><div class="tags" id="teams"></div></div>
+
+      <div class="g"><h2>Tiendas de marca</h2><div class="cats" id="brandtiles"></div></div>
+
+      <div id="rails"></div>
+
+      <div class="promo g">
+        <h2 style="margin:0 0 8px;font-size:24px">Códigos de descuento</h2>
+        <p>Aplícalos en artículos seleccionados. Toca para copiar.</p>
+        <div class="codes"><button class="code" data-copy="EXTRA15">EXTRA15</button><button class="code" data-copy="EXTRA20">EXTRA20</button><button class="code" data-copy="EXTRA25">EXTRA25</button><button class="code" data-copy="BLACKW2">BLACKW2</button></div>
+      </div>
+
+      <div class="g"><h2>Categorías</h2><div class="cats" id="homecats"></div></div>
+
+      <div class="g"><h2>Todo lo que vendemos en accesorios</h2><div class="tags" id="tipos"></div></div>
+
+      <div class="g"><h2>Marcas</h2><div class="brands" id="brandsHome"></div></div>
+
+      <div class="member g">
+        <h3>Hazte socio</h3>
+        <p>Precio de socio en artículos seleccionados.</p>
+        <a class="btn" target="_blank" rel="noopener" href="https://www.futbolmania.com/es/customer/account/member/">Unirme</a>
+      </div>
+      <p class="note g">Precios orientativos de una selección de productos. Verifica precio, disponibilidad y condiciones en la ficha oficial antes de comprar.</p>
+    </section>
+
+    <section class="view" id="v-tienda" hidden>
+      <div class="g">
+        <h2 class="first">Tienda</h2>
+        <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Buscar balones, botas, camisetas, marcas" aria-label="Buscar"></label>
+        <div class="chips" id="chipsC"></div>
+        <div class="chips" id="chipsB" style="padding-top:2px"></div>
+        <div class="filterline"><select id="sportFilter" aria-label="Deporte"><option value="Todo">Todos los deportes</option><option value="Fútbol 11">Fútbol 11</option><option value="Fútbol sala">Fútbol sala</option><option value="Fútbol femenino">Fútbol femenino</option></select><select id="positionFilter" aria-label="Posición"><option value="Todo">Todas las posiciones</option><option value="Portero">Portero</option><option value="Defensa">Defensa</option><option value="Centrocampista">Centrocampista</option><option value="Delantero">Delantero</option></select></div>
+        <div class="bar"><span id="count"></span><select id="sort" aria-label="Ordenar"><option value="rec">Recomendado</option><option value="asc">Precio: menor a mayor</option><option value="desc">Precio: mayor a menor</option><option value="pct">% oferta</option></select></div>
+        <p class="note" style="margin:8px 0">Las fotografías se muestran cuando se dispone de una URL oficial confirmada. No se sustituyen por dibujos ni imágenes generadas.</p>
+        <div class="grid" id="grid"></div>
+        <button class="btn block" id="more" style="margin-bottom:12px" hidden>Ver más productos</button>
+        <p class="catalog-status" id="catalogStatus">Catálogo de demostración: productos cargados en esta versión. La sincronización del catálogo completo y del stock requiere conexión oficial.</p>
+      </div>
+    </section>
+
+    <section class="view" id="v-perfil" hidden>
+      <div class="g">
+        <h2 class="first">Tu espacio</h2>
+        <div class="account-head"><div><span class="account-kicker">ÁREA DE USUARIO</span><h3>Tu cuenta Futbolmania</h3><p>Pedidos, favoritos, datos personales y ventajas de socio.</p></div><a class="btn" href="https://www.futbolmania.com/es/customer/account/login/" target="_blank" rel="noopener">Iniciar sesión</a></div>
+        <div class="account-grid">
+          <a class="account-tile" href="https://www.futbolmania.com/es/customer/account/login/" target="_blank" rel="noopener"><b>Mis pedidos</b><span>Seguimiento, estado y devoluciones</span></a>
+          <a class="account-tile" href="https://www.futbolmania.com/es/customer/account/login/" target="_blank" rel="noopener"><b>Mis datos</b><span>Perfil y contraseña</span></a>
+          <a class="account-tile" href="https://www.futbolmania.com/es/customer/account/login/" target="_blank" rel="noopener"><b>Direcciones</b><span>Envío y facturación</span></a>
+          <button class="account-tile" id="showFavorites" type="button"><b>Mis favoritos <strong id="favCount">0</strong></b><span>Productos guardados en esta app</span></button>
+          <a class="account-tile" href="https://www.futbolmania.com/es/customer/account/member/" target="_blank" rel="noopener"><b>Mi cuenta de socio</b><span>Precios y ventajas especiales</span></a>
+          <a class="account-tile" href="https://www.futbolmania.com/es/customer/account/create/" target="_blank" rel="noopener"><b>Crear cuenta</b><span>Regístrate en Futbolmania</span></a>
+        </div>
+        <div class="favorites-panel" id="favoritesPanel" hidden><div class="h-row"><h3>Productos favoritos</h3><button id="hideFavorites" type="button">Cerrar</button></div><div id="favoriteItems"></div></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-mas" hidden>
+      <div class="g">
+
+        <h2 class="first">Tiendas físicas</h2>
+        <article class="shop">
+          <span class="tag">Tienda principal</span>
+          <h3>Futbolmania Barcelona</h3>
+          <p>Más de 2.000 m² dedicados al fútbol.</p>
+          <dl>
+            <dt>Dirección</dt><dd>Ronda de Sant Pau, 25, 08015 Barcelona</dd>
+            <dt>Metro</dt><dd>Sant Antoni (L2) · Paral·lel (L2, L3)</dd>
+            <dt>Horario</dt><dd>Lunes a sábado, 10:00–21:00</dd>
+            <dt>Teléfono</dt><dd>830 83 00 00</dd>
+          </dl>
+          <div class="btnrow">
+            <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Futbolmania+Ronda+de+Sant+Pau+25+Barcelona">Cómo llegar</a>
+            <button class="btn ghost" data-copy="830 83 00 00">Copiar teléfono</button>
+          </div>
+        </article>
+        <article class="shop">
+          <span class="tag">Outlet</span>
+          <h3>Futbolmanía Outlet</h3>
+          <p>Camisetas y merchandising de equipos españoles, europeos y sudamericanos.</p>
+          <dl>
+            <dt>Dirección</dt><dd>Bèlgica, 65, 08917 Badalona</dd>
+            <dt>Horario</dt><dd>L–V 16:00–20:30 · Sábado 10:30–14:30 y 16:00–20:30</dd>
+            <dt>Teléfono</dt><dd>830 83 00 00</dd>
+          </dl>
+          <div class="btnrow">
+            <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Futbolmania+Outlet+Belgica+65+Badalona">Cómo llegar</a>
+            <a class="btn ghost" target="_blank" rel="noopener" href="https://www.instagram.com/futbolmaniacom/">@futbolmaniacom</a>
+          </div>
+        </article>
+        <p class="note">Confirma los horarios vigentes antes de publicar la app.</p>
+      </div>
+      <div class="g">
+        <h2>Más servicios</h2>
+        <details><summary>Ayuda <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div class="body">
+          <p>Compra online y recoge en tienda (click and collect).</p>
+          <div class="list">
+            <a class="row" target="_blank" rel="noopener" href="https://www.futbolmania.com/es/customer/account/guestOrders/">Seguimiento de pedidos y devoluciones <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+            <a class="row" target="_blank" rel="noopener" href="https://www.futbolmania.com/es/customer/account/login/">Iniciar sesión <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+            <a class="row" target="_blank" rel="noopener" href="https://www.futbolmania.com/es/customer/account/create/">Crear una cuenta <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+            <a class="row" target="_blank" rel="noopener" href="https://www.futbolmania.com/es/newsletter">Newsletter <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+            <a class="row" target="_blank" rel="noopener" href="https://www.futbolmania.com/es/">Ayuda y contacto <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+          </div>
+        </div></details>
+        <details><summary>Métodos de pago <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div class="body">
+          <div class="pays"><span>Visa</span><span>Mastercard</span><span>American Express</span><span>UnionPay</span><span>JCB</span><span>Google Pay</span><span>Bizum</span><span>PayPal</span><span>Transferencia (pedidos de más de 300 €)</span></div>
+        </div></details>
+        <details><summary>Categorías de la web <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div class="body"><div class="list" id="allcats"></div></div></details>
+        <details><summary>Equipos y selecciones <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div class="body"><div class="list" id="equipos"></div></div></details>
+        <details><summary>Marcas <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div class="body"><div class="brands" id="brandsMore"></div></div></details>
+        <details><summary>Hazte socio <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div class="body">
+          <p>Los socios ven un precio especial en artículos seleccionados.</p>
+          <a class="btn" target="_blank" rel="noopener" href="https://www.futbolmania.com/es/customer/account/member/">Hazte socio(a)</a>
+        </div></details>
+        <details><summary>Tarjeta regalo <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div class="body"><div class="tags">
+          <a target="_blank" rel="noopener" href="https://www.futbolmania.com/es/giftcard030">30 €</a><a target="_blank" rel="noopener" href="https://www.futbolmania.com/es/giftcard060">60 €</a><a target="_blank" rel="noopener" href="https://www.futbolmania.com/es/giftcard150">150 €</a><a target="_blank" rel="noopener" href="https://www.futbolmania.com/es/giftcard200">200 €</a></div></div></details>
+        <details><summary>Síguenos <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div class="body">
+          <p>Instagram, Facebook, Twitter, YouTube, TikTok, Pinterest y WhatsApp.</p>
+          <a class="btn" target="_blank" rel="noopener" href="https://www.instagram.com/futbolmaniacom/">Instagram @futbolmaniacom</a>
+        </div></details>
+        <details><summary>Legal <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div class="body"><div class="list">
+          <a class="row" target="_blank" rel="noopener" href="https://www.futbolmania.com/es/">Condiciones de venta <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+          <a class="row" target="_blank" rel="noopener" href="https://www.futbolmania.com/es/">Condiciones de uso <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+          <a class="row" target="_blank" rel="noopener" href="https://www.futbolmania.com/es/">Política de privacidad <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+          <a class="row" target="_blank" rel="noopener" href="https://www.futbolmania.com/es/">Política de cookies <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+        </div></div></details>
+        <p class="note">Modo de la app: claro u oscuro según tu móvil.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Navegación principal">
+    <button class="tab" data-go="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="tab-label">Inicio</span></button>
+    <button class="tab" data-go="perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.7-4.1 3.2-6.2 7.5-6.2s6.8 2.1 7.5 6.2"/></svg><span class="tab-label">Perfil</span></button>
+    <button class="tab" data-go="tienda"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="12,8 15.5,10.5 14.2,14.5 9.8,14.5 8.5,10.5"/></svg><span class="tab-label">Catálogo</span></button>
+    <button class="tab" data-go="mas"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="tab-label">Más</span></button>
+  </nav>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="sheet" id="sheetP" aria-hidden="true" aria-label="Producto"></aside>
+  <aside class="sheet" id="sheetC" aria-hidden="true" aria-label="Bolsa">
+    <button class="iconbtn close" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="scroll g"><h2>Tu bolsa</h2><div id="lines"></div></div>
+    <div class="foot g">
+      <div class="total"><span>Total</span><b id="total">0,00 €</b></div>
+      <button class="btn block" id="checkout" type="button" disabled>Pago integrado pendiente</button>
+      <small style="color:var(--muted);text-align:center">La bolsa funciona en esta app. Para activar el cobro real hace falta conectar la pasarela y el sistema de pedidos oficial.</small>
+    </div>
+  </aside>
+  <div class="language-gate" id="languageGate" role="dialog" aria-modal="true" aria-label="Selecciona idioma">
+    <div class="language-panel">
+      <div class="fm-mark">futbol<span>mania</span></div>
+      <h2 id="welcomeTitle">Bienvenido al fútbol.</h2>
+      <p id="welcomeSub">Selecciona tu idioma para continuar.</p>
+      <button class="language-choice" data-language="ca"><span class="flag-ca" aria-hidden="true"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#F7D447"/><path d="M0 3h30M0 7h30M0 13h30M0 17h30" stroke="#C8102E" stroke-width="2"/></svg></span> Català</button>
+      <button class="language-choice" data-language="es"><span>🇪🇸</span> Español</button>
+      <button class="language-choice" data-language="en"><span>🇬🇧</span> English</button>
+    </div>
+  </div>
+  <div class="assistant-nudge" id="assistantNudge" role="status">¿Te echo una mano? Estoy aquí para ayudarte con productos, pedidos o cualquier problema de la app.</div>
+  <button class="assistant-launch" id="assistantLaunch" type="button" aria-label="Abrir ayuda Futbolmania"><span class="assistant-orbit"><span class="fm-assistant-mark" aria-hidden="true"><b>FM</b><i></i></span></span><i class="assistant-online"></i></button>
+  <section class="assistant-panel" id="assistantPanel" aria-label="Ayuda Futbolmania">
+    <div class="assistant-top"><div class="assistant-brand"><span class="assistant-mini-logo"><span class="fm-assistant-mini">FM</span></span><div><b>Futbolmania</b><small>Estoy aquí para echarte una mano</small></div></div><button id="assistantClose" aria-label="Cerrar">✕</button></div>
+    <div class="assistant-log" id="assistantLog"><div class="assistant-msg">¡Hola! Puedo ayudarte a encontrar equipación, resolver dudas de la app y orientarte con pedidos, envíos, devoluciones o recogidas.</div></div>
+    <div class="assistant-hints"><button data-assist="Tengo un problema con la app">App no funciona</button><button data-assist="Quiero consultar un pedido o envío">Pedido / envío</button><button data-assist="Quiero devolver un producto">Devoluciones</button><button data-assist="Necesito ayuda con mi talla">Tallas</button><button data-assist="Quiero saber si hay stock">Stock</button><button data-assist="Busco botas para césped artificial">Buscar botas</button></div>
+    <form class="assistant-input" id="assistantForm"><input id="assistantQuery" placeholder="¿Qué necesitas?" autocomplete="off"><button type="submit">Enviar</button></form>
+  </section>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function(s,r){return (r||document).querySelector(s)};
+  var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var BASE = "https://www.futbolmania.com";
+  var D = {"P":[{"id":"FM-OLD-0001","b":"adidas","n":"Balón adidas Mundial 2026 Trionda League Box talla 5","c":"Balones","ct":"Talla 5; blanco","col":"blanco","p":40,"m":25,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0002","b":"Joma","n":"Balón Joma LNFS 26 27 62 cm","c":"Balones","ct":"Fútbol sala; 62 cm","col":"gris","p":40,"m":38.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0003","b":"adidas","n":"Balón adidas UCL 26 27 League Box T.5","c":"Balones","ct":"Champions League; talla 5","col":"gris","p":40,"m":38.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0004","b":"adidas","n":"Balón adidas Mundial 2026 Trionda League Box talla 4","c":"Balones","ct":"Talla 4; blanco","col":"blanco","p":40,"m":25,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0005","b":"adidas","n":"Balón adidas UCL 26 27 Training T.5","c":"Balones","ct":"Champions League; talla 5","col":"gris","p":30,"m":29.5,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0006","b":"Puma","n":"Balón Puma Orbita LaLiga 1 2024 2025 Hybrid talla 5","c":"Balones","ct":"LaLiga; talla 5","col":"gris","p":30,"m":12,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0007","b":"adidas","n":"Balón adidas Women's UCL 26 27 League T.5","c":"Balones","ct":"Champions League femenina; talla 5","col":"gris","p":40,"m":38.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0008","b":"adidas","n":"Balón adidas UCL 26 27 League T.5","c":"Balones","ct":"Champions League; talla 5","col":"gris","p":40,"m":38.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0009","b":"Puma","n":"Balón Puma Premier 26 27 Cup T.5 Stellar Reactivity","c":"Balones","ct":"Premier League; talla 5","col":"gris","p":30,"m":29.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0010","b":"Puma","n":"Balón Puma LaLiga 26 27 Cup T.5 Stellar","c":"Balones","ct":"LaLiga; talla 5","col":"gris","p":30,"m":29.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0011","b":"Nike","n":"Balón Nike Barcelona Academy talla 5","c":"Balones","ct":"FC Barcelona; talla 5","col":"gris","p":30,"m":18,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0012","b":"adidas","n":"Balón adidas UCL 26 27 Competition T.5","c":"Balones","ct":"Champions League; talla 5","col":"gris","p":60,"m":58.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0013","b":"Munich","n":"Balón Munich FCF Norok Indoor 93 62 cm","c":"Balones","ct":"Fútbol sala; 62 cm","col":"gris","p":25,"m":24.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0014","b":"adidas","n":"Balón adidas Bundesliga 26 27 League T.5","c":"Balones","ct":"Bundesliga; talla 5","col":"gris","p":40,"m":38.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0015","b":"Nike","n":"Balón Nike Holanda Academy T.5","c":"Balones","ct":"Selección de Holanda; talla 5","col":"gris","p":33,"m":32.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0016","b":"adidas","n":"Balón adidas Champions League 24 25 Training Foil talla 5","c":"Balones","ct":"Champions League; talla 5","col":"gris","p":35,"m":14,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0017","b":"Puma","n":"Balón Puma Orbita Liga F 25 26 talla 5","c":"Balones","ct":"Liga F; talla 5","col":"gris","p":30,"m":18,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0018","b":"Puma","n":"Balón Puma LaLiga 26 27 FIFA Quality Pro T.5 caja Stellar","c":"Balones","ct":"LaLiga; talla 5; caja","col":"gris","p":150,"m":147.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0019","b":"Nike","n":"Balón Nike Inglaterra Academy T.5","c":"Balones","ct":"Selección de Inglaterra; talla 5","col":"gris","p":33,"m":32.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0020","b":"Joma","n":"Balón Joma LNFS 26 27 58 cm","c":"Balones","ct":"Fútbol sala; 58 cm","col":"gris","p":40,"m":38.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0021","b":"adidas","n":"Balón adidas Champions League 25 26 Training talla 5","c":"Balones","ct":"Champions League; talla 5","col":"gris","p":30,"m":15,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0022","b":"Puma","n":"Balón Puma Girona Essentials talla 5","c":"Balones","ct":"Girona; talla 5","col":"gris","p":25,"m":10,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0023","b":"Puma","n":"Balón Puma Orbita PL Brilliance Play 25 26 talla 5","c":"Balones","ct":"Premier League; talla 5","col":"gris","p":25,"m":15,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0024","b":"Puma","n":"Balón Puma Premier 2627 FIFA Quality Pro T5 caja Reactivity","c":"Balones","ct":"Premier League; talla 5; caja","col":"gris","p":150,"m":147.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0025","b":"Nike","n":"Balón Nike Brasil Academy T.5","c":"Balones","ct":"Selección de Brasil; talla 5","col":"gris","p":33,"m":32.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0026","b":"Joma","n":"Balón Joma Top 5 talla 62 cm","c":"Balones","ct":"Fútbol sala; 62 cm","col":"gris","p":35,"m":24.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0027","b":"Puma","n":"Balón Puma Premier 26 27 Cup T.5 Stellar Acceleration","c":"Balones","ct":"Premier League; alta visibilidad; talla 5","col":"gris","p":30,"m":29.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0028","b":"Puma","n":"Balón Puma Orbita PL Brilliance Cup 25 26 talla 5","c":"Balones","ct":"Premier League; talla 5","col":"gris","p":30,"m":18,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0029","b":"adidas","n":"Balón adidas Real Madrid Club UCL talla 5","c":"Balones","ct":"Real Madrid; Champions League; talla 5","col":"gris","p":25,"m":15,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0030","b":"Puma","n":"Balón Puma LaLiga 26 27 Cup T.5 Stellar Hi-Vis","c":"Balones","ct":"LaLiga; alta visibilidad; talla 5","col":"gris","p":30,"m":29.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0031","b":"adidas","n":"Balón adidas UCL 26 27 Training T.4","c":"Balones","ct":"Champions League; talla 4","col":"gris","p":30,"m":29.5,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0032","b":"adidas","n":"Balón adidas Alemania Club T.5","c":"Balones","ct":"Selección de Alemania; talla 5","col":"gris","p":25,"m":15,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0033","b":"Nike","n":"Balón Nike Brasil Skills mini","c":"Balones","ct":"Selección de Brasil; mini","col":"gris","p":20,"m":19.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0034","b":"adidas","n":"Balón adidas Real Madrid Club talla 5","c":"Balones","ct":"Real Madrid; talla 5","col":"gris","p":25,"m":15,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0035","b":"Puma","n":"Balón Puma LaLiga 26 27 FIFA Quality Match T.5 caja Stellar","c":"Balones","ct":"LaLiga; talla 5; caja","col":"gris","p":45,"m":43.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0036","b":"adidas","n":"Balón adidas Real Madrid UCL talla mini","c":"Balones","ct":"Real Madrid; mini","col":"gris","p":18,"m":9,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0037","b":"Puma","n":"Balón Puma LaLiga 25 26 Replica T.5 Orbita","c":"Balones","ct":"LaLiga; talla 5","col":"gris","p":30,"m":18,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0038","b":"Puma","n":"Balón Puma LaLiga 26 27 mini Stellar","c":"Balones","ct":"LaLiga; mini","col":"gris","p":18,"m":17.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0039","b":"adidas","n":"Balón adidas Women's UCL 26 27 League T.4","c":"Balones","ct":"Champions League femenina; talla 4","col":"gris","p":40,"m":38.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0040","b":"adidas","n":"Balón adidas UCL 26 27 Club T.5","c":"Balones","ct":"Champions League; talla 5","col":"gris","p":25,"m":24.5,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0041","b":"Puma","n":"Balón Puma LaLiga 26 27 Cup T.4 Stellar","c":"Balones","ct":"LaLiga; talla 4","col":"gris","p":30,"m":29.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0042","b":"Puma","n":"Balón Puma Liga F 26 27 Cup T.5 Stellar","c":"Balones","ct":"Liga F; talla 5","col":"gris","p":30,"m":29.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0043","b":"adidas","n":"Balón adidas Final UCL 26 Training T.5","c":"Balones","ct":"Final Champions League; talla 5","col":"gris","p":30,"m":18,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0044","b":"Puma","n":"Balón Puma Serie A 26 27 Cup T.5 Stellar","c":"Balones","ct":"Serie A; talla 5","col":"gris","p":30,"m":29.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0045","b":"adidas","n":"Balón adidas Italia Club T.5","c":"Balones","ct":"Selección de Italia; talla 5","col":"gris","p":25,"m":24.5,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0046","b":"Puma","n":"Balón Puma Serie A 26 27 FIFA Quality Pro T.5 caja Stellar","c":"Balones","ct":"Serie A; talla 5; caja","col":"gris","p":150,"m":147.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0047","b":"adidas","n":"Balón adidas Liverpool Club talla 5","c":"Balones","ct":"Liverpool; talla 5","col":"gris","p":23,"m":13.8,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0048","b":"Puma","n":"Balón Puma Premier 26 27 Cup T.4 Stellar Reactivity","c":"Balones","ct":"Premier League; talla 4","col":"gris","p":30,"m":29.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0049","b":"Nike","n":"Balón Nike Chelsea talla mini","c":"Balones","ct":"Chelsea; mini","col":"gris","p":20,"m":10,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0050","b":"adidas","n":"Balón adidas Bundesliga 26 27 Pro T.5","c":"Balones","ct":"Bundesliga; talla 5; caja","col":"gris","p":150,"m":147.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0051","b":"adidas","n":"Balón adidas UCL 26 27 Pro T.5","c":"Balones","ct":"Champions League; talla 5; caja","col":"gris","p":150,"m":147.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0052","b":"Nike","n":"Balón Nike Inglaterra Skills mini","c":"Balones","ct":"Selección de Inglaterra; mini","col":"gris","p":20,"m":19.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0053","b":"Puma","n":"Balón Puma Premier 26 27 FIFA Quality Pro T5 caja Acceleration","c":"Balones","ct":"Premier League; alta visibilidad; talla 5; caja","col":"gris","p":150,"m":147.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0054","b":"Nike","n":"Balón Nike Tottenham talla mini","c":"Balones","ct":"Tottenham; mini","col":"gris","p":20,"m":10,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0055","b":"Puma","n":"Balón Puma Liga F 26 27 Cup T.4 Stellar","c":"Balones","ct":"Liga F; talla 4","col":"gris","p":30,"m":29.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0056","b":"Puma","n":"Balón Puma Girona Culture talla 5","c":"Balones","ct":"Girona; talla 5","col":"gris","p":25,"m":15,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0057","b":"Puma","n":"Balón Puma Orbita PL Brilliance FIFA Quality 25 26 talla 5","c":"Balones","ct":"Premier League; talla 5","col":"gris","p":50,"m":30,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0058","b":"Puma","n":"Balón Puma Premier 26 27 FIFA Quality Match T.5 Reactivity","c":"Balones","ct":"Premier League; talla 5","col":"gris","p":45,"m":43.99,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0059","b":"Puma","n":"Balón Puma Premier 26 27 mini Stellar Reactivity","c":"Balones","ct":"Premier League; mini","col":"gris","p":18,"m":17.75,"cu":"https://www.futbolmania.com/es/balon-de-futbol"},{"id":"FM-OLD-0060","b":"Nike","n":"Chanclas Nike Victori One Barcelona","c":"Accesorios","ct":"FC Barcelona","col":"gris","p":43,"m":32.25,"code":"EXTRA25","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0061","b":"adidas","n":"Accesorio adidas Footwear Odor Control 100ML","c":"Accesorios","ct":"Neutralizador de olor para botas; 100 ml","col":"gris","p":10,"m":9.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0062","b":"Nike","n":"Gorra Nike Barcelona Club 5 paneles US","c":"Accesorios","ct":"FC Barcelona","col":"gris","p":28,"m":27.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0063","b":"Futbolmania","n":"Calzador Futbolmania","c":"Accesorios","ct":"Para botas de fútbol","col":"gris","p":3,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0064","b":"Nike","n":"Gorra Nike Barcelona Club 6 paneles US","c":"Accesorios","ct":"FC Barcelona","col":"gris","p":28,"m":27.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0065","b":"Nike","n":"Gorro Nike Barcelona Apex Bucket","c":"Accesorios","ct":"FC Barcelona; gorro de invierno","col":"gris","p":30,"m":22.5,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0066","b":"Nike","n":"Mochila Nike Barcelona Academy","c":"Accesorios","ct":"FC Barcelona","col":"gris","p":50,"m":37.5,"code":"EXTRA25","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0067","b":"adidas","n":"Chanclas adidas Adilette Comfort España","c":"Accesorios","ct":"Selección de España","col":"gris","p":50,"m":30,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0068","b":"Futbolmania","n":"Cordones futbolmania planos 7 mm grosor","c":"Accesorios","ct":"Pack de 2; negros","col":"negro","p":6,"m":5.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0069","b":"adidas","n":"Chanclas adidas Adilette Comfort Argentina","c":"Accesorios","ct":"Selección de Argentina","col":"gris","p":50,"m":30,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0070","b":"Nike","n":"Bandolera Nike Barcelona Heritage","c":"Accesorios","ct":"FC Barcelona","col":"gris","p":30,"m":22.5,"code":"EXTRA25","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0071","b":"Nike","n":"Riñonera Nike Barcelona Heritage","c":"Accesorios","ct":"FC Barcelona","col":"gris","p":30,"m":22.5,"code":"EXTRA25","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0072","b":"Futbolmania","n":"Cordones futbolmania finos 4 mm grosor","c":"Accesorios","ct":"Pack de 2; rojos","col":"rojo","p":6,"m":5.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0073","b":"Futbolmania","n":"Cordones futbolmania finos 4 mm grosor","c":"Accesorios","ct":"Pack de 2; azul marino","col":"azul","p":6,"m":5.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0074","b":"Nike","n":"Bolsa de deporte Nike Barcelona Academy Duffel","c":"Accesorios","ct":"FC Barcelona","col":"gris","p":50,"m":37.5,"code":"EXTRA25","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0075","b":"Nike","n":"Gorra Nike Brasil Club 5 paneles US","c":"Accesorios","ct":"Selección de Brasil","col":"gris","p":28,"m":27.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0076","b":"adidas","n":"Guantes adidas Essentials","c":"Accesorios","ct":"Guantes térmicos","col":"gris","p":22,"m":21.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0077","b":"Nike","n":"Gorro Nike Brasil Apex Bucket","c":"Accesorios","ct":"Selección de Brasil","col":"gris","p":30,"m":22.5,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0078","b":"Futbolmania","n":"Carpeta futbolmania fútbol 11","c":"Accesorios","ct":"Carpeta táctica","col":"gris","p":18,"m":14.95,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0079","b":"adidas","n":"Botellín adidas Arsenal","c":"Accesorios","ct":"Arsenal; 750 ml","col":"gris","p":18,"m":9,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0080","b":"adidas","n":"Mochila de cuerdas adidas Real Madrid","c":"Accesorios","ct":"Real Madrid","col":"gris","p":20,"m":15,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0081","b":"Nike","n":"Gorra Nike Barcelona","c":"Accesorios","ct":"FC Barcelona","col":"gris","p":28,"m":21,"code":"EXTRA25","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-OLD-0082","b":"adidas","n":"Camiseta adidas España Lamine Yamal 26 2 estrellas","c":"Camisetas","ct":"España; Lamine Yamal; primera equipación","col":"gris","p":134.5,"m":130.04,"cu":"https://www.futbolmania.com/es/equipacion-selecciones-futbol"},{"id":"FM-OLD-0083","b":"adidas","n":"Camiseta adidas España Rodrigo 26 2 estrellas","c":"Camisetas","ct":"España; Rodrigo; primera equipación","col":"gris","p":128.5,"m":124.64,"cu":"https://www.futbolmania.com/es/equipacion-selecciones-futbol"},{"id":"FM-OLD-0084","b":"adidas","n":"Camiseta adidas España Cubarsí 26 2 estrellas","c":"Camisetas","ct":"España; Cubarsí; primera equipación","col":"gris","p":128.5,"m":124.64,"cu":"https://www.futbolmania.com/es/equipacion-selecciones-futbol"},{"id":"FM-OLD-0085","b":"adidas","n":"Camiseta adidas España Pedri 26 2 estrellas","c":"Camisetas","ct":"España; Pedri; primera equipación","col":"gris","p":125.5,"m":121.94,"cu":"https://www.futbolmania.com/es/equipacion-selecciones-futbol"},{"id":"FM-OLD-0086","b":"adidas","n":"Camiseta adidas España authentic Final WC 26","c":"Camisetas","ct":"España; versión jugador; final Mundial 2026","col":"gris","p":150,"m":75,"cu":"https://www.futbolmania.com/es/equipacion-selecciones-futbol"},{"id":"FM-OLD-0087","b":"adidas","n":"Camiseta adidas España 26 2 estrellas","c":"Camisetas","ct":"España; primera equipación","col":"gris","p":100,"m":98.99,"cu":"https://www.futbolmania.com/es/equipacion-selecciones-futbol"},{"id":"FM-OLD-0088","b":"adidas","n":"Camiseta adidas España 26","c":"Camisetas","ct":"España; primera equipación","col":"gris","p":100,"m":50,"cu":"https://www.futbolmania.com/es/equipacion-selecciones-futbol"},{"id":"FM-OLD-0089","b":"Nike","n":"Camiseta Nike Brasil Match Raphinha 26 Aero-Fit","c":"Camisetas","ct":"Brasil; Raphinha; versión jugador","col":"gris","p":190,"m":142.5,"code":"EXTRA25","cu":"https://www.futbolmania.com/es/equipacion-selecciones-futbol"},{"id":"FM-OLD-0090","b":"adidas","n":"Camiseta adidas 2a España Lamine Yamal 26 2 estrellas","c":"Camisetas","ct":"España; Lamine Yamal; segunda equipación","col":"gris","p":134.5,"m":130.04,"cu":"https://www.futbolmania.com/es/equipacion-selecciones-futbol"},{"id":"FM-OLD-0091","b":"Nike","n":"Mercurial Zoom Superfly 11 Elite AG-PRO","c":"Botas","ct":"Botas","col":"gris","p":290,"m":232,"code":"EXTRA20","cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0092","b":"Nike","n":"Mercurial Zoom Superfly 11 Pro AG","c":"Botas","ct":"Botas; césped artificial","col":"gris","p":180,"m":117,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0093","b":"Nike","n":"Mercurial Vapor 17 Elite FG","c":"Botas","ct":"Botas; césped natural","col":"gris","p":280,"m":196,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0094","b":"Nike","n":"Mercurial Zoom Superfly 11 Elite AG-PRO","c":"Botas","ct":"Botas; variante de precio/oferta","col":"gris","p":290,"m":217.5,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0095","b":"Nike","n":"Mercurial Vapor 17 Pro AG","c":"Botas","ct":"Botas","col":"gris","p":160,"m":128,"code":"EXTRA20","cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0096","b":"Nike","n":"Premier 3 FG","c":"Botas","ct":"Botas; FG","col":"gris","p":110,"m":66,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0097","b":"adidas","n":"Camiseta adidas 2a Argentina Messi 2006","c":"Camisetas","ct":"Ropa","col":"gris","p":110,"m":82.5,"code":"EXTRA25","cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0098","b":"adidas","n":"Chaqueta adidas Bayern Originals 2.0","c":"Ropa","ct":"Chaqueta","col":"gris","p":100,"m":75,"code":"EXTRA25","cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0099","b":"adidas","n":"Camiseta adidas 2a Colombia 1990","c":"Camisetas","ct":"Camiseta","col":"gris","p":110,"m":66,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0100","b":"adidas","n":"Chaqueta adidas Japón Originals","c":"Ropa","ct":"Chaqueta","col":"gris","p":100,"m":85,"code":"EXTRA15","cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0101","b":"adidas","n":"Camiseta adidas España 1994","c":"Camisetas","ct":"Camiseta","col":"gris","p":110,"m":66,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0102","b":"adidas","n":"Chaqueta adidas Argentina Originals","c":"Ropa","ct":"Chaqueta","col":"gris","p":100,"m":60,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0103","b":"Nike","n":"Calcetines media caña Nike T90 acolchados 3 pares","c":"Accesorios","ct":"Calcetines; pack de 3 pares","col":"gris","p":23,"m":13.8,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0104","b":"Nike","n":"Guantes Nike Academy Therma-Fit T90","c":"Accesorios","ct":"Guantes térmicos","col":"gris","p":35,"m":33.99,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0105","b":"Nike","n":"Chaqueta Nike Repel T90","c":"Ropa","ct":"Chaqueta","col":"gris","p":110,"m":66,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0106","b":"Nike","n":"Camiseta Nike T90 Energy Dri-Fit","c":"Camisetas","ct":"Camiseta","col":"gris","p":65,"m":39,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0107","b":"Nike","n":"Pantalón Nike Chelsea T90 Woven","c":"Ropa","ct":"Pantalón","col":"gris","p":100,"m":60,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0108","b":"Nike","n":"Camiseta Nike Corea del Sur Pre-Match Dri-Fit Academy Pro","c":"Camisetas","ct":"Pre-match","col":"gris","p":70,"m":52.5,"code":"EXTRA25","cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0109","b":"Nike","n":"Pantalón Nike Atlético entrenamiento Dri-Fit Strike","c":"Ropa","ct":"Atlético; entrenamiento","col":"gris","p":75,"m":63.75,"code":"EXTRA15","cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0110","b":"adidas","n":"Espinilleras Tiro League","c":"Espinilleras","ct":"Espinilleras","col":"gris","p":25,"m":18.75,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0111","b":"Nike","n":"Espinilleras Mercurial Lite","c":"Espinilleras","ct":"Espinilleras","col":"gris","p":30,"m":29.5,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0112","b":"Nike","n":"Espinilleras Mercurial Lite","c":"Espinilleras","ct":"Espinilleras","col":"gris","p":35,"m":24.5,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0113","b":"Nike","n":"Espinilleras Mercurial Lite","c":"Espinilleras","ct":"Espinilleras","col":"gris","p":33,"m":16.5,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0114","b":"New Balance","n":"Espinilleras Furon Pro Slip Guard","c":"Espinilleras","ct":"Espinilleras","col":"gris","p":25,"m":24.75,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0115","b":"adidas","n":"Predator Pro Strap","c":"Porteros","ct":"Guantes de portero","col":"gris","p":140,"m":84,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0116","b":"adidas","n":"Predator Pro","c":"Porteros","ct":"Guantes de portero","col":"gris","p":140,"m":105,"code":"EXTRA25","cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0117","b":"Reusch","n":"Attrakt Duo Evolution","c":"Porteros","ct":"Guantes de portero","col":"gris","p":125,"m":93.75,"code":"EXTRA25","cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0118","b":"adidas","n":"Copa Pro","c":"Porteros","ct":"Guantes de portero","col":"gris","p":130,"m":78,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0119","b":"Reusch","n":"Attrakt Freegel Fusion Goaliator","c":"Porteros","ct":"Guantes de portero","col":"gris","p":130,"m":97.5,"code":"EXTRA25","cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0120","b":"adidas","n":"Short adidas Tierro 26 GK","c":"Porteros","ct":"Ropa de portero","col":"gris","p":40,"m":38.99,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0121","b":"Reusch","n":"Pantalón Reusch Contest 2 Advance","c":"Porteros","ct":"Ropa de portero","col":"gris","p":50,"m":48.99,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0122","b":"Nike","n":"Mallas de portero Nike Padded GK","c":"Porteros","ct":"Ropa de portero","col":"gris","p":55,"m":52.99,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0123","b":"Reusch","n":"Pantalón de portero Reusch 3/4 Contest Advance","c":"Porteros","ct":"Ropa de portero","col":"gris","p":50,"m":48.99,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0124","b":"Rinat","n":"Mallas de portero Rinat 3/4 portero Moyá Protec","c":"Porteros","ct":"Ropa de portero","col":"gris","p":54,"m":52.99,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0125","b":"Reusch","n":"Short Reusch GK entrenamiento","c":"Porteros","ct":"Ropa de portero","col":"gris","p":30,"m":29.75,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0126","b":"Joma","n":"Top Flex IN","c":"Fútbol sala","ct":"Zapatillas fútbol sala","col":"gris","p":77,"m":61.6,"code":"EXTRA20","cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0127","b":"Puma","n":"Truco IV IT","c":"Fútbol sala","ct":"Zapatillas fútbol sala","col":"gris","p":40,"m":24,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0128","b":"Joma","n":"Dribling IN","c":"Fútbol sala","ct":"Zapatillas fútbol sala","col":"gris","p":44,"m":42.99,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0129","b":"Joma","n":"Top Flex Joao Victor IN","c":"Fútbol sala","ct":"Zapatillas fútbol sala","col":"gris","p":99,"m":97.99,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0130","b":"Joma","n":"Top Flex Lucao IN","c":"Fútbol sala","ct":"Zapatillas fútbol sala","col":"gris","p":99,"m":97.99,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0131","b":"Nike","n":"ReactX Phantom 6 Low Pro TF","c":"Multitaco","ct":"Botas multitaco","col":"gris","p":140,"m":105,"code":"EXTRA25","cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0132","b":"Nike","n":"Mercurial Vapor 17 Academy TF","c":"Multitaco","ct":"Botas multitaco","col":"gris","p":90,"m":88.99,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0133","b":"Nike","n":"Premier 3 TF","c":"Multitaco","ct":"Botas multitaco","col":"gris","p":95,"m":80.75,"code":"EXTRA15","cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0134","b":"adidas","n":"F50 Hyperfast Pro LL TF","c":"Multitaco","ct":"Botas multitaco","col":"gris","p":140,"m":91,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0135","b":"Nike","n":"Mercurial Vapor 17 Pro TF","c":"Multitaco","ct":"Botas multitaco","col":"gris","p":140,"m":98,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0136","b":"Nike","n":"Camiseta Nike 2a Barcelona Pre-Match Dri-Fit Strike","c":"Camisetas","ct":"Sudadera/camiseta pre-match","col":"gris","p":85,"m":63.75,"code":"EXTRA25","cu":"https://www.futbolmania.com/es/"},{"id":"FM-OLD-0138","b":"adidas","n":"Camiseta adidas España 26","c":"Camisetas","ct":"Equipación selección","col":"gris","p":100,"m":50,"cu":"https://www.futbolmania.com/es/"},{"id":"FM-WEB-ACC-P1-001","b":"Nike","n":"Chanclas Nike Victori One Barcelona","c":"Accesorios","ct":"Chanclas deportivas","col":"negro","p":43,"s":32.25,"code":"BLACKW2","u":"https://www.futbolmania.com/es/ix3944-001","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-002","b":"adidas","n":"Accesorio adidas Footwear Odor Control 100ML","c":"Accesorios","ct":"Neutralizador de olor para botas","col":"azul","p":10,"m":9.75,"u":"https://www.futbolmania.com/es/jj7202","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-003","b":"Nike","n":"Mochila Nike Barcelona Academy","c":"Accesorios","ct":"Mochila de deportes","col":"rojo","p":50,"s":37.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-004","b":"Nike","n":"Gorra Nike Barcelona Club 5 paneles US","c":"Accesorios","ct":"Gorra de paseo","col":"azul","p":28,"m":27.75,"u":"https://www.futbolmania.com/es/ir4807-498","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-005","b":"Futbolmania","n":"Calzador Futbolmania","c":"Accesorios","ct":"Calzador para botas de fútbol","col":"negro","p":3,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-006","b":"Nike","n":"Gorra Nike Barcelona Club 6 paneles US","c":"Accesorios","ct":"Gorra de paseo","col":"azul","p":28,"m":27.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-007","b":"Nike","n":"Gorro Nike Barcelona Apex Bucket","c":"Accesorios","ct":"Gorro de invierno","col":"azul","p":30,"s":22.5,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-008","b":"Futbolmania","n":"Cordones futbolmania planos 7 mm grosor","c":"Accesorios","ct":"Pack de 2 cordones planos; 7 mm","col":"negro","p":6,"m":5.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-009","b":"adidas","n":"Chanclas adidas Adilette Comfort España","c":"Accesorios","ct":"Chancletas de baño selección España","col":"azul","p":50,"s":30,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-010","b":"adidas","n":"Chanclas adidas Adilette Comfort Argentina","c":"Accesorios","ct":"Chancletas de baño selección Argentina","col":"azul","p":50,"s":30,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-011","b":"Nike","n":"Bandolera Nike Barcelona Heritage","c":"Accesorios","ct":"Bolsa bandolera","col":"azul","p":30,"s":22.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-012","b":"Nike","n":"Riñonera Nike Barcelona Heritage","c":"Accesorios","ct":"Riñonera ajustable","col":"azul","p":30,"s":22.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-013","b":"adidas","n":"Chanclas adidas Adilette Comfort Alemania","c":"Accesorios","ct":"Chancletas de baño selección Alemania","col":"negro","p":50,"s":30,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-014","b":"Nike","n":"Mochila de cuerdas Nike Barcelona Academy","c":"Accesorios","ct":"Mochila de cuerdas","col":"azul","p":28,"s":21,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-015","b":"adidas","n":"Chanclas adidas Adilette Real Madrid","c":"Accesorios","ct":"Chancletas de baño Real Madrid","col":"blanco","p":30,"s":22.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-016","b":"adidas","n":"Chanclas adidas Adilette Liverpool","c":"Accesorios","ct":"Chancletas de baño Liverpool","col":"rojo","p":30,"s":22.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-017","b":"adidas","n":"Chanclas adidas Adilette Arsenal","c":"Accesorios","ct":"Chancletas de baño Arsenal","col":"rojo","p":30,"s":22.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-018","b":"Futbolmania","n":"Cordones futbolmania finos 4 mm grosor","c":"Accesorios","ct":"Pack de 2 cordones finos; 4 mm","col":"negro","p":6,"m":5.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-019","b":"adidas","n":"Chanclas adidas Adilette Manchester United","c":"Accesorios","ct":"Chancletas de baño Manchester United","col":"negro","p":30,"s":22.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-020","b":"Nike","n":"Guantes Nike Barcelona Academy Therma-FIT","c":"Accesorios","ct":"Guantes térmicos","col":"azul","p":35,"m":33.99,"u":"https://www.futbolmania.com/es/iv0406-451","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-021","b":"Nike","n":"Braga de cuello Nike Barcelona","c":"Accesorios","ct":"Braga de cuello","col":"azul","p":25,"m":24.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-022","b":"Nike","n":"Chanclas Nike OffCourt FC Barcelona","c":"Accesorios","ct":"Chancletas de baño FC Barcelona","col":"azul","p":45,"s":27,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-025","b":"Nike","n":"Chanclas Nike Victori One Chelsea","c":"Accesorios","ct":"Chancletas de baño Chelsea","col":"negro","p":43,"s":32.25,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-026","b":"adidas","n":"Botellín adidas Real Madrid 750 ml","c":"Accesorios","ct":"Botellín de agua 750 ml","col":"azul","p":18,"s":9,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-027","b":"adidas","n":"Chanclas adidas Adilette Bayern","c":"Accesorios","ct":"Chancletas de baño Bayern Múnich","col":"rojo","p":30,"s":22.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-028","b":"Nike","n":"Mochila Nike Chelsea Academy","c":"Accesorios","ct":"Mochila de deportes","col":"azul","p":50,"s":37.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-029","b":"adidas","n":"Botellín adidas Real Madrid 750 ml","c":"Accesorios","ct":"Botellín de agua 750 ml","col":"verde","p":18,"s":13.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-030","b":"adidas","n":"Botellín adidas Liverpool 750 ml","c":"Accesorios","ct":"Botellín de agua 750 ml","col":"rojo","p":18,"s":13.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-032","b":"adidas","n":"Botellín adidas Real Madrid 600 ml","c":"Accesorios","ct":"Botellín de agua 600 ml","col":"blanco","p":30,"s":22.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-033","b":"adidas","n":"Botellín adidas Arsenal 750 ml","c":"Accesorios","ct":"Botellín de agua 750 ml","col":"negro","p":18,"s":13.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-034","b":"Nike","n":"Riñonera Nike Heritage Waistpack","c":"Accesorios","ct":"Riñonera ajustable","col":"negro","p":28,"s":21,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-035","b":"adidas","n":"Accesorio adidas Footwear Cleaning Solution 200ML","c":"Accesorios","ct":"Líquido limpiador para botas 200 ml","col":"blanco","p":13,"m":12.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-036","b":"adidas","n":"Mochila adidas Real Madrid","c":"Accesorios","ct":"Mochila de deportes; 48 x 31 cm","col":"blanco","p":50,"s":37.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-037","b":"adidas","n":"Zapatillero adidas Real Madrid","c":"Accesorios","ct":"Porta botas de fútbol","col":"azul","p":24,"s":12,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-038","b":"Nike","n":"Guantes Nike Atlético Academy Therma-FIT","c":"Accesorios","ct":"Guantes térmicos","col":"negro","p":35,"m":33.99,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-039","b":"Nike","n":"Mochila de cuerdas Nike Chelsea Academy","c":"Accesorios","ct":"Mochila de cuerdas","col":"azul","p":25,"s":18.75,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-040","b":"Nike","n":"Gorro Nike Holanda Apex Bucket","c":"Accesorios","ct":"Gorro de invierno selección Holanda","col":"gris","p":30,"s":22.5,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-041","b":"Nike","n":"Bolsa de deporte Nike Barcelona Academy Duffel","c":"Accesorios","ct":"Bolsa de deportes","col":"azul","p":50,"s":37.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-042","b":"Nike","n":"Fundas sujeta espinilleras Nike Guard Lock Elite","c":"Accesorios","ct":"Par de mangas compresivas para sujeción de espinilleras","col":"blanco","p":20,"m":19.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-043","b":"Nike","n":"Gorra Nike Barcelona Club 5 paneles","c":"Accesorios","ct":"Gorra de paseo","col":"azul","p":33,"m":32.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-046","b":"adidas","n":"Brazalete de capitán adidas Real Madrid","c":"Accesorios","ct":"Brazalete de capitán","col":"blanco","p":18,"m":17.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-047","b":"Nike","n":"Gorra Nike Chelsea Club 5 paneles US","c":"Accesorios","ct":"Gorra de paseo","col":"azul","p":28,"m":27.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-048","b":"Nike","n":"Gorra Nike Brasil Club 5 paneles US","c":"Accesorios","ct":"Gorra de paseo selección Brasil","col":"amarillo","p":28,"m":27.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-049","b":"adidas","n":"Zapatillero adidas Real Madrid","c":"Accesorios","ct":"Porta botas de fútbol","col":"verde","p":18,"s":13.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-053","b":"Nike","n":"Gorra Nike Barcelona","c":"Accesorios","ct":"Gorra de paseo FC Barcelona","col":"azul","p":28,"s":21,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-055","b":"adidas","n":"Guantes adidas Essentials","c":"Accesorios","ct":"Guantes térmicos de invierno","col":"negro","p":22,"m":21.75,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-056","b":"Nike","n":"Gorro Nike Brasil Apex Bucket","c":"Accesorios","ct":"Gorro de invierno selección Brasil","col":"amarillo","p":30,"s":22.5,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-057","b":"Nike","n":"Mochila Nike Barcelona Academy","c":"Accesorios","ct":"Mochila de deporte; 48 x 33 x 18 cm","col":"negro","p":50,"s":37.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-058","b":"Futbolmania","n":"Carpeta futbolmania fútbol 11","c":"Accesorios","ct":"Carpeta táctica de fútbol","col":"negro","p":18,"m":14.95,"cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-059","b":"adidas","n":"Mochila de cuerdas adidas Real Madrid","c":"Accesorios","ct":"Mochila de cuerdas Real Madrid","col":"blanco","p":20,"s":15,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"},{"id":"FM-WEB-ACC-P1-060","b":"Nike","n":"Mochila Nike Brasil Academy","c":"Accesorios","ct":"Mochila de deportes selección Brasil","col":"verde","p":50,"s":37.5,"code":"BLACKW2","cu":"https://www.futbolmania.com/es/accesorios-futbol"}],"tipos":["Aguja inflar balones","Antirozaduras","Balón entrenamiento reflejos","Banderines árbitro","Bandoleras","Bolsa frío golpes","Bolsa portapizarra","Bolsas deportivas","Bolsas fútbol con zapatillero","Botellines hidratación","Botiquín fútbol","Brazalete capitán","Brazalete delegado","Bufandas fan","Calcetines recuperación","Calzadores","Carpetas tácticas fútbol","Carpetas tácticas fútbol sala","Zapatillas ducha","Cinchas deportivas","Cintas para el pelo","Coderas deportivas","Coderas fútbol sala","Coleteros","Conos fútbol","Cordón silbato","Cordones para botas","Braga","Fichas magnéticas","Funda espinilleras","Gafas de sol","Gorras y snapbacks","Gorro invierno","Guantes térmicos","Inflador de balones","Lanyards","Limpiador botas de fútbol","Limpiar guantes portero","Mallas lesión aductores fútbol","Manguitos portero","Marcadores","Mochila de cuerdas","Mochilas","Mochilas con zapatillero","Mochilas fútbol","Billeteros","Muñequeras","Muñequeras rizo","Neceseres","Parches musculares","Petos fútbol","Pizarra fútbol sala","Pizarras tácticas fútbol","Plantillas para botas","Porta botas","Porta coquilleras","Portabotellas fútbol","Portaguantes","Pre tape","Protectores bucales","Protectores testiculares","Quitar mal olor botas de fútbol","Redes para balones","Riñoneras","Rodilleras deportivas","Rodilleras fútbol sala","Set","Silbatos","Spray adherente","Spray árbitros","Sujeta espinilleras","Sujeta medias","Tacos de aluminio botas fútbol","Tacos de plástico para botas","Tape fútbol","Tarjetas árbitros","Tarjeteros árbitro","Toallas","Tobilleras deportivas","Tobilleras protectoras fútbol","Vendaje porteros"],"marcas":["Nike","adidas","Puma","Futbolmania","Zastor","Studiamonds","Premier Sock Tape","Fox 40","181Keepers","Rinat","KT Tape","Runbott","Arquer","Mc David","Reusch","Uhlsport","HO Soccer","Joma","Rucanor","G-Form","Shock Doctor","Hummel","Knap'man","Naysir","Kappa","Footgel","Elite","Elite Keepers","Goalkeepers","SAK Project","ShortyStrap","Spintso","Wise Player FC"],"equipos":["Real Madrid CF","FC Barcelona","Arsenal Football Club","Liverpool FC","AC Milan","Manchester City FC","Chelsea FC","Manchester United FC","Juventus FC","España","Club Atlético de Madrid","Girona Fútbol Club","París Saint Germain","Portugal","Francia","Borussia Dortmund","Brasil","Inglaterra","Alemania","Real Betis","Valencia CF","Sevilla FC","Italia","Holanda","FC Inter Milán","Olympique de Marsella"]};
+  var P = D.P;
+  /* Fotografías oficiales enlazadas; el resto requiere sincronización autorizada del catálogo. */
+  var IMG = {
+    "FM-OLD-0001":"https://www.futbolmania.com/J/D/JD8045-5_balon-de-futbol-color-blanco-adidas-wc-2026-league-box-talla-5-trionda_1_completa-frontal.jpg",
+    "FM-OLD-0091":"https://www.futbolmania.com/I/M/IM2513-102_botas-de-futbol-para-cesped-artificial-color-blanco-nike-mercurial-zoom-superfly-11-elite-ag-pro_1_pie-derecho.jpg",
+    "FM-OLD-0094":"https://www.futbolmania.com/I/M/IM2513-102_botas-de-futbol-para-cesped-artificial-color-blanco-nike-mercurial-zoom-superfly-11-elite-ag-pro_1_pie-derecho.jpg"
+  };
+
+  var COLOR = {blanco:"#EDEDE6",negro:"#1A1A1A",azul:"#2F5D9E",rojo:"#C8102E",verde:"#2E8B57",amarillo:"#EBE717",gris:"#BDBDB2"};
+  var NAV = [["Botas de fútbol","/es/botas-de-futbol"],["Botas multitaco","/es/botas-multitaco"],["Zapatillas fútbol sala","/es/zapatillas-de-futbol-sala"],["Espinilleras","/es/espinilleras-futbol"],["Balón de fútbol","/es/balon-de-futbol"],["Guantes de portero","/es/guantes-de-portero"],["Medias y calcetines","/es/adulto/medias-y-calcetines"],["Camisetas de fútbol","/es/camisetas-futbol"],["Equipaciones","/es/equipaciones-de-futbol"],["Ropa de entrenamiento","/es/adulto/ropa-entrenamiento"],["Ropa de fútbol","/es/ropa-futbol"],["Accesorios","/es/accesorios-futbol"],["Ofertas","/es/productos-futbol-ofertas"],["Outlet","/es/adulto/ofertas-y-outlet-de-futbol"],["Equipos","/es/futbol-internacional"],["Niños","/es/kids"]];
+  var CHEV = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+  var CATMETA = {
+    "Balones":{u:"/es/balon-de-futbol",i:"ball"},
+    "Botas":{u:"/es/botas-de-futbol",i:"boot"},
+    "Multitaco":{u:"/es/botas-multitaco",i:"boot",l:"Botas multitaco"},
+    "Fútbol sala":{u:"/es/zapatillas-de-futbol-sala",i:"boot",l:"Zapatillas fútbol sala"},
+    "Camisetas":{u:"/es/camisetas-futbol",i:"shirt"},
+    "Ropa":{u:"/es/ropa-futbol",i:"shirt"},
+    "Porteros":{u:"/es/guantes-de-portero",i:"glove",l:"Porteros"},
+    "Espinilleras":{u:"/es/espinilleras-futbol",i:"shin"},
+    "Accesorios":{u:"/es/accesorios-futbol",i:"bag"}
+  };
+
+  function svg(vb,inner,w){return '<svg viewBox="'+vb+'" class="art"'+(w?' style="width:'+w+'"':'')+' aria-hidden="true">'+inner+'</svg>'}
+  var ICON = {
+    boot:function(f,s){return svg("0 0 100 60",'<path d="M4 34V16q0-5 6-5h14l4 9q16 2 32 8 26 7 36 14v10q0 3-4 3H8q-4 0-4-4z" fill="'+f+'" stroke="'+s+'" stroke-width="1.6" stroke-linejoin="round"/><path d="M26 22l7 7M34 24l7 7M42 26l7 7" stroke="'+s+'" stroke-width="1.8" stroke-linecap="round" opacity=".7"/><g fill="'+s+'"><rect x="14" y="48" width="6" height="7" rx="1.5"/><rect x="34" y="48" width="6" height="7" rx="1.5"/><rect x="62" y="48" width="6" height="7" rx="1.5"/><rect x="82" y="48" width="6" height="7" rx="1.5"/></g>')},
+    shirt:function(f,s){return svg("0 0 100 100",'<path d="M22 16L36 8q14 10 28 0l14 8 12 16-12 9-6-6v58H28V35l-6 6-12-9z" fill="'+f+'" stroke="'+s+'" stroke-width="1.8" stroke-linejoin="round"/>',"72%")},
+    ball:function(f,s){return svg("0 0 100 100",'<circle cx="50" cy="50" r="42" fill="#fff" stroke="'+s+'" stroke-width="2.6"/><polygon points="50,32 66,44 60,63 40,63 34,44" fill="'+s+'"/><g stroke="'+s+'" stroke-width="2.6" stroke-linecap="round"><line x1="50" y1="32" x2="50" y2="10"/><line x1="66" y1="44" x2="88" y2="38"/><line x1="60" y1="63" x2="74" y2="82"/><line x1="40" y1="63" x2="26" y2="82"/><line x1="34" y1="44" x2="12" y2="38"/></g>',"62%")},
+    glove:function(f,s){return svg("0 0 100 100",'<path d="M30 92V52l-8-14q-3-6 2-8t8 4l4 8V18q0-6 5-6t5 6v18V14q0-6 5-6t5 6v22V18q0-6 5-6t5 6v26l6-10q3-5 8-2t0 9L72 62v30z" fill="'+f+'" stroke="'+s+'" stroke-width="1.8" stroke-linejoin="round"/>',"64%")},
+    shin:function(f,s){return svg("0 0 100 100",'<path d="M30 10h40q4 0 4 5l-6 70q-1 6-8 6H40q-7 0-8-6l-6-70q0-5 4-5z" fill="'+f+'" stroke="'+s+'" stroke-width="1.8"/><path d="M38 30h24M38 46h24M38 62h24" stroke="'+s+'" stroke-width="2" opacity=".6"/>',"56%")},
+    bag:function(f,s){return svg("0 0 100 100",'<path d="M36 28v-6a14 14 0 0 1 28 0v6" fill="none" stroke="'+s+'" stroke-width="4" stroke-linecap="round"/><rect x="20" y="28" width="60" height="62" rx="12" fill="'+f+'" stroke="'+s+'" stroke-width="1.8"/><rect x="34" y="58" width="32" height="18" rx="5" fill="none" stroke="'+s+'" stroke-width="2.2"/>',"62%")},
+    cap:function(f,s){return svg("0 0 100 100",'<path d="M16 62q0-34 34-34t34 34z" fill="'+f+'" stroke="'+s+'" stroke-width="1.8"/><path d="M60 62h34q0 8-12 8H60z" fill="'+f+'" stroke="'+s+'" stroke-width="1.8"/><circle cx="50" cy="28" r="3" fill="'+s+'"/>',"66%")},
+    bottle:function(f,s){return svg("0 0 100 100",'<rect x="40" y="6" width="20" height="12" rx="3" fill="'+s+'"/><path d="M36 20h28l4 12v54q0 6-6 6H38q-6 0-6-6V32z" fill="'+f+'" stroke="'+s+'" stroke-width="1.8" stroke-linejoin="round"/>',"46%")},
+    flip:function(f,s){return svg("0 0 100 100",'<path d="M30 8q-10 0-12 14l-6 62q0 10 12 10h16q12 0 14-12l4-56q0-18-28-18z" fill="'+f+'" stroke="'+s+'" stroke-width="1.8"/><path d="M34 12q8 16 16 34" stroke="'+s+'" stroke-width="5" fill="none" stroke-linecap="round"/>',"46%")},
+    lace:function(f,s){return svg("0 0 100 100",'<path d="M16 50q16-30 34 0t34 0" fill="none" stroke="'+f+'" stroke-width="9" stroke-linecap="round"/><path d="M16 50q16-30 34 0t34 0" fill="none" stroke="'+s+'" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>',"70%")},
+    sock:function(f,s){return svg("0 0 100 100",'<path d="M34 8h28v46l22 14q8 6 4 16-4 10-16 6L28 70q-6-4-6-12V8z" fill="'+f+'" stroke="'+s+'" stroke-width="1.8" stroke-linejoin="round"/><path d="M34 20h28" stroke="'+s+'" stroke-width="3" opacity=".6"/>',"58%")}
+  };
+  function iconKey(p){
+    var t=(p.n+" "+p.ct).toLowerCase();
+    if(p.c==="Accesorios"){
+      if(/gorra|gorro|braga/.test(t)) return "cap";
+      if(/botell|cantimplora|bidón/.test(t)) return "bottle";
+      if(/chancl|chinelas|zapatill(ero)?\b.*baño/.test(t)) return "flip";
+      if(/cordones/.test(t)) return "lace";
+      if(/calcet|media/.test(t)) return "sock";
+      if(/guante/.test(t)) return "glove";
+      return "bag";
+    }
+    return CATMETA[p.c].i;
+  }
+  function art(p){
+    var placeholder='<div class="no-photo" hidden><span>Fotografía oficial no disponible</span></div>';
+    if(IMG[p.id]) return '<img loading="lazy" src="'+IMG[p.id]+'" alt="Fotografía oficial: '+p.b+' '+p.n+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false">'+placeholder;
+    return placeholder.replace(' hidden','');
+  }
+  function eur(n){return n.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" €"}
+  function eff(p){return p.s!=null?p.s:(p.m!=null?p.m:p.p)}
+  function pct(p){return p.s!=null?Math.round((1-p.s/p.p)*100):(p.m!=null&&p.m<=p.p*0.9?Math.round((1-p.m/p.p)*100):0)}
+  function byId(id){return P.filter(function(x){return x.id===id})[0]}
+  function priceHtml(p){
+    var disc = p.s!=null || (p.m!=null && pct(p)>0);
+    var cur = p.s!=null?p.s:(p.m!=null?p.m:p.p);
+    var h='<div class="prices"><span class="now'+(disc?' sale':'')+'">'+eur(cur)+'</span>'+(cur<p.p?'<span class="was">'+eur(p.p)+'</span>':'')+'</div>';
+    if(p.m!=null) h+='<div class="socio">Precio socio</div>';
+    if(p.code && p.s!=null) h+='<div class="socio">Con código '+p.code+'</div>';
+    return h;
+  }
+  var favs={};
+  function cardHtml(p,i,st){
+    var d=pct(p);
+    return '<div class="card" style="--i:'+(i%12)+';'+(st||"")+'" data-open="'+p.id+'" role="button" tabindex="0"><div class="photo">'+(d>0?'<span class="pct">-'+d+'%</span>':'')+art(p)+'<button class="fav" data-fav="'+p.id+'" aria-pressed="'+!!favs[p.id]+'" aria-label="Favorito"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/></svg></button></div><div class="brand">'+p.b+'</div><div class="sku">REF. '+p.id+'</div><div class="nm">'+p.n+'</div><div class="col">'+(p.ct||"")+'</div>'+priceHtml(p)+'</div>';
+  }
+
+  function renderHome(){
+    var counts={}; P.forEach(function(p){counts[p.c]=(counts[p.c]||0)+1});
+    var order=["Balones","Botas","Multitaco","Fútbol sala","Camisetas","Ropa","Porteros","Espinilleras","Accesorios"];
+    $("#homecats").innerHTML = order.map(function(c){
+      var m=CATMETA[c], p={n:"",ct:"",c:c,col:"gris"};
+      return '<button class="catt" data-cat="'+c+'"><b>'+(m.l||c)+'</b><small>'+counts[c]+' artículos</small><span class="cat-arrow">↗</span></button>';
+    }).join("") + [["Equipaciones","/es/equipaciones-de-futbol","shirt"],["Medias y calcetines","/es/adulto/medias-y-calcetines","sock"],["Ofertas y outlet","/es/adulto/ofertas-y-outlet-de-futbol","bag"],["Niños","/es/kids","boot"]].map(function(t){
+      return '<a class="catt" target="_blank" rel="noopener" href="'+BASE+t[1]+'"><b>'+t[0]+'</b><small>En futbolmania.com</small><span class="cat-arrow">↗</span></a>';
+    }).join("");
+    renderPromos();
+    $("#hot").innerHTML = P.filter(function(p){return pct(p)>0}).sort(function(a,b){return pct(b)-pct(a)}).slice(0,10).map(function(p,i){return cardHtml(p,i,"flex:0 0 46%;scroll-snap-align:start")}).join("");
+  }
+  var SLIDES=[
+    {k:"Navidad en Futbolmania",t:"Códigos EXTRA15, EXTRA20 y EXTRA25",bg:"#EBE717",fg:"#0A0A0A",go:"Ver ofertas",gb:"#0A0A0A",gf:"#FFFFFF",ic:"ball",ca:"#0A0A0A",cb:"#0A0A0A",sort:"pct"},
+    {k:"Nuevo · adidas",t:"Predator Icons Reborn",bg:"#0A0A0A",fg:"#FFFFFF",go:"Ver botas",gb:"#EBE717",gf:"#0A0A0A",ic:"boot",ca:"#FFFFFF",cb:"#EBE717",u:"/es/botas-de-futbol"},
+    {k:"Nuevo · Nike",t:"Mercurial Vini Jr 2026",bg:"#FFFFFF",fg:"#0A0A0A",go:"Ver botas",gb:"#0A0A0A",gf:"#FFFFFF",ic:"boot",ca:"#EBE717",cb:"#0A0A0A",u:"/es/botas-de-futbol",line:"#E1E1D8"},
+    {k:"Nuevo · Nike",t:"Tiempo Ligera Pro Heritage",bg:"#2A2A26",fg:"#FFFFFF",go:"Ver botas",gb:"#EBE717",gf:"#0A0A0A",ic:"boot",ca:"#EDEDE6",cb:"#EBE717",u:"/es/botas-de-futbol"},
+    {k:"Pack · Nike",t:"United 2026 pack",bg:"#EBE717",fg:"#0A0A0A",go:"Ver pack",gb:"#0A0A0A",gf:"#FFFFFF",ic:"boot",ca:"#FFFFFF",cb:"#0A0A0A",u:"/es/"},
+    {k:"Nueva equipación",t:"Manchester City 3ª 26/27",bg:"#0A0A0A",fg:"#FFFFFF",go:"Ver camisetas",gb:"#EBE717",gf:"#0A0A0A",ic:"shirt",ca:"#EBE717",cb:"#FFFFFF",u:"/es/camisetas-futbol"}
+  ];
+  function renderPromos(){
+    $("#car").innerHTML = SLIDES.map(function(s,i){
+      var ic = '';
+      var inner = ic+'<small>'+s.k+'</small><b>'+s.t+'</b><span class="go" style="background:'+s.gb+';color:'+s.gf+'">'+s.go+'</span>';
+      var st = 'background:'+s.bg+';color:'+s.fg+(s.line?';box-shadow:inset 0 0 0 2px '+s.line:'');
+      return s.u ? '<a class="slide" style="'+st+'" href="'+BASE+s.u+'">'+inner+'</a>' : '<button class="slide" style="'+st+'" data-sort="'+s.sort+'">'+inner+'</button>';
+    }).join("");
+    $("#dots").innerHTML = SLIDES.map(function(s,i){return '<button type="button" aria-label="Ir a promoción '+(i+1)+'" data-promo-dot="'+i+'"'+(i===0?' class="on"':'')+'></button>'}).join("");
+    var teams=[["España","españa"],["FC Barcelona","barcelona"],["Real Madrid","real madrid"],["Argentina","argentina"],["Brasil","brasil"],["Chelsea","chelsea"],["Arsenal","arsenal"],["Liverpool","liverpool"],["Bayern","bayern"],["Champions League","ucl"],["LaLiga","laliga"],["Mundial 2026","mundial"]];
+    $("#teams").innerHTML = teams.map(function(t){return '<a href="#tienda" data-team="'+t[1]+'">'+t[0]+'</a>'}).join("");
+    $("#feat").innerHTML = P.filter(function(p){return pct(p)>=20&&(p.c==="Camisetas"||p.c==="Botas"||p.c==="Porteros"||p.c==="Multitaco"||p.c==="Ropa"||p.c==="Fútbol sala")}).sort(function(a,b){return pct(b)-pct(a)}).slice(0,10).map(function(p,i){return cardHtml(p,i,"flex:0 0 46%;scroll-snap-align:start")}).join("");
+    var brands=[["Nike","Nike"],["adidas","adidas"],["Puma","Puma"],["Joma","Joma"],["Reusch","Reusch"],["Futbolmania","Futbolmania"]];
+    $("#brandtiles").innerHTML = brands.map(function(b){
+      var l=P.filter(function(p){return p.b===b[0]}); if(!l.length) return "";
+      var mx=0; l.forEach(function(p){mx=Math.max(mx,pct(p))});
+      return '<button class="catt bt" data-brand="'+b[0]+'"><b>'+b[1]+'</b><small>'+l.length+' artículos'+(mx>0?' · hasta -'+mx+'%':'')+'</small><span class="cat-arrow">↗</span></button>';
+    }).join("");
+    function railHtml(title,q,filter){
+      var l=P.filter(filter).slice(0,10); if(!l.length) return "";
+      return '<div class="g"><div class="h-row"><h2>'+title+'</h2><button data-team="'+q+'">Ver todo</button></div></div><div class="rail">'+l.map(function(p,i){return cardHtml(p,i,"flex:0 0 46%;scroll-snap-align:start")}).join("")+'</div>';
+    }
+    $("#rails").innerHTML =
+      railHtml("Selección española","españa",function(p){return /españa/i.test(p.n)&&p.c==="Camisetas"}) +
+      railHtml("FC Barcelona","barcelona",function(p){return /barcelona/i.test(p.n)}) +
+      railHtml("Champions League","ucl",function(p){return /ucl|champions/i.test(p.n+p.ct)}) +
+      railHtml("Porteros","portero",function(p){return p.c==="Porteros"});
+    var car=$("#car"), dots=$$("#dots button"), cur=0, tm;
+    car.addEventListener("scroll",function(){
+      var w=car.firstChild?car.firstChild.getBoundingClientRect().width+10:1;
+      var i=Math.max(0,Math.min(SLIDES.length-1,Math.round(car.scrollLeft/w)));
+      if(i!==cur){cur=i;dots.forEach(function(d,k){d.classList.toggle("on",k===i)})}
+    },{passive:true});
+    if(!reduce){
+      tm=setInterval(function(){
+        if(location.hash.slice(1)&&location.hash.slice(1)!=="inicio") return;
+        var w=car.firstChild?car.firstChild.getBoundingClientRect().width+10:1;
+        var n=(cur+1)%SLIDES.length; car.scrollTo({left:n*w,behavior:"smooth"});
+      },5000);
+      $("#promoPrev").addEventListener("click",function(){var w=car.firstChild.getBoundingClientRect().width+10;var n=(cur-1+SLIDES.length)%SLIDES.length;car.scrollTo({left:n*w,behavior:"smooth"})});
+      $("#promoNext").addEventListener("click",function(){var w=car.firstChild.getBoundingClientRect().width+10;var n=(cur+1)%SLIDES.length;car.scrollTo({left:n*w,behavior:"smooth"})});
+      $("#dots").addEventListener("click",function(e){var b=e.target.closest("[data-promo-dot]");if(!b)return;var w=car.firstChild.getBoundingClientRect().width+10;car.scrollTo({left:Number(b.dataset.promoDot)*w,behavior:"smooth"})});
+    }
+  }
+  $("#tipos").innerHTML = D.tipos.map(function(t){return '<a target="_blank" rel="noopener" href="'+BASE+'/es/accesorios-futbol">'+t+'</a>'}).join("");
+  $("#brandsHome").innerHTML = D.marcas.map(function(b){return '<a target="_blank" rel="noopener" href="'+BASE+'/es/accesorios-futbol">'+b+'</a>'}).join("");
+  $("#brandsMore").innerHTML = $("#brandsHome").innerHTML;
+  $("#allcats").innerHTML = NAV.map(function(n){return '<a class="row" target="_blank" rel="noopener" href="'+BASE+n[1]+'">'+n[0]+CHEV+'</a>'}).join("");
+  $("#equipos").innerHTML = D.equipos.map(function(n){return '<a class="row" target="_blank" rel="noopener" href="'+BASE+'/es/futbol-internacional">'+n+CHEV+'</a>'}).join("");
+
+  var cat="Todo", brand="Todo", sort="rec", query="", shown=24, sport="Todo", position="Todo";
+  function chipRow(el,list,cur,attr,all,label){
+    el.innerHTML = list.map(function(c){return '<button class="chip" aria-pressed="'+(c===cur)+'" data-'+attr+'="'+c+'">'+(c==="Todo"?all:(label&&label[c])||c)+'</button>'}).join("");
+  }
+  function renderChips(){
+    var cs=["Todo"],bs=["Todo"],bc={};
+    P.forEach(function(p){if(cs.indexOf(p.c)<0)cs.push(p.c);bc[p.b]=(bc[p.b]||0)+1});
+    Object.keys(bc).sort(function(a,b){return bc[b]-bc[a]}).forEach(function(b){if(b)bs.push(b)});
+    var lbl={}; Object.keys(CATMETA).forEach(function(k){if(CATMETA[k].l)lbl[k]=CATMETA[k].l});
+    chipRow($("#chipsC"),cs,cat,"fc","Todo",lbl);
+    chipRow($("#chipsB"),bs,brand,"fb","Todas las marcas");
+  }
+  function filtered(){
+    var q=query.trim().toLowerCase();
+    var list=P.filter(function(p){
+      var hay=(p.b+" "+p.n+" "+p.ct+" "+p.c).toLowerCase();
+      var sportOK=sport==="Todo"||(sport==="Fútbol sala"?(p.c==="Fútbol sala"||/sala|indoor|lnfs|futsal/.test(hay)):sport==="Fútbol femenino"?/women|femenin|liga f|woman/.test(hay):sport==="Fútbol 11"?p.c!=="Fútbol sala":true);
+      var posOK=position==="Todo"||(position==="Portero"?(p.c==="Porteros"||/portero|goalkeeper|guantes/.test(hay)):position==="Defensa"?/defensa|defender/.test(hay):position==="Centrocampista"?/centrocampista|medio/.test(hay):/delantero|forward|ataque/.test(hay));
+      return (cat==="Todo"||p.c===cat)&&(brand==="Todo"||p.b===brand)&&sportOK&&posOK&&(!q||hay.indexOf(q)>-1);
+    });
+    if(sort==="asc") list.sort(function(a,b){return eff(a)-eff(b)});
+    if(sort==="desc") list.sort(function(a,b){return eff(b)-eff(a)});
+    if(sort==="pct") list.sort(function(a,b){return pct(b)-pct(a)});
+    return list;
+  }
+  function renderGrid(){
+    var list=filtered();
+    $("#count").textContent=list.length+(list.length===1?" producto":" productos");
+    $("#grid").innerHTML=list.length?list.slice(0,shown).map(function(p,i){return cardHtml(p,i)}).join(""):'<div class="empty" style="grid-column:1/-1">No hay resultados. Prueba otra búsqueda.</div>';
+    $("#more").hidden = list.length<=shown;
+  }
+  function resetPage(){shown=24}
+
+  var cart=[];
+  function count(){return cart.reduce(function(a,l){return a+l.qty},0)}
+  function renderCart(){
+    var n=count(), b=$("#badge"); b.hidden=n===0; b.textContent=n;
+    var total=0;
+    $("#lines").innerHTML=cart.length?cart.map(function(l,i){
+      var p=byId(l.id); total+=eff(p)*l.qty;
+      return '<div class="line"><div class="photo">'+art(p)+'</div><div><div class="nm">'+p.n+'</div><small>'+p.b+(l.size?' · Talla '+l.size:'')+'</small><div class="qty"><button data-dec="'+i+'" aria-label="Quitar uno">−</button><span>'+l.qty+'</span><button data-inc="'+i+'" aria-label="Añadir uno">+</button></div></div><b style="font-variant-numeric:tabular-nums">'+eur(eff(p)*l.qty)+'</b></div>';
+    }).join(""):'<div class="empty">Tu bolsa está vacía.</div>';
+    $("#total").textContent=eur(total);
+    $("#checkout").style.display=cart.length?"":"none";
+  }
+  function bump(){var b=$("#badge");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}
+  function fly(from){
+    if(reduce||!from.animate){bump();return}
+    var to=$("#openCart").getBoundingClientRect(), f=from.getBoundingClientRect();
+    var d=document.createElement("div");d.className="fly";
+    d.style.cssText="width:20px;height:20px;background:#EBE717;left:"+(f.left+f.width/2-10)+"px;top:"+(f.top+f.height/2-10)+"px";
+    document.body.appendChild(d);
+    var dx=to.left+to.width/2-(f.left+f.width/2), dy=to.top+to.height/2-(f.top+f.height/2);
+    d.animate([{transform:"translate(0,0) scale(1)"},{transform:"translate("+dx*.5+"px,"+(dy*.5-70)+"px) scale(1.4)",offset:.5},{transform:"translate("+dx+"px,"+dy+"px) scale(.3)",opacity:.6}],{duration:650,easing:"cubic-bezier(.4,0,.2,1)"}).onfinish=function(){d.remove();bump()};
+  }
+  var toastT;
+  function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("on")},2200)}
+
+  function closeSheets(){$$(".sheet").forEach(function(s){s.classList.remove("on");s.setAttribute("aria-hidden","true")});$("#scrim").classList.remove("on")}
+  function openSheet(id){closeSheets();var s=$(id);s.classList.add("on");s.setAttribute("aria-hidden","false");$("#scrim").classList.add("on")}
+  var curP=null, curSize=null, needSize=false;
+  function sizesFor(p){
+    var t=(p.n+" "+p.ct).toLowerCase();
+    if(p.c==="Botas"||p.c==="Multitaco"||p.c==="Fútbol sala"){var a=[];for(var i=38;i<=48;i++)a.push(i);return {l:a,u:" (EU)"}}
+    if(p.c==="Porteros" && /guantes|predator|copa|attrakt|reusch/.test(t) && !/pantal|short|malla/.test(t)) return {l:[6,7,8,9,10,11,12],u:""};
+    if(/guantes/.test(t)) return {l:["S","M","L","XL"],u:""};
+    return null;
+  }
+  function openProduct(id){
+    var p=byId(id); curP=p; curSize=null;
+    var sz=sizesFor(p); needSize=!!sz;
+    var sizes = sz ? '<div class="lbl">Talla'+sz.u+' <span>Elige tu talla</span></div><div class="sizes">'+sz.l.map(function(s){return '<button class="size" data-size="'+s+'" aria-pressed="false">'+s+'</button>'}).join("")+'</div><a href="#size-guide" class="size-guide" data-size-guide>Ver guía de tallas y consejos de ajuste</a>' : '<p style="color:var(--muted);font-size:13px;margin:16px 0 0">Consulta las opciones de talla en la ficha del artículo.</p>';
+    var link = p.u || (BASE + (CATMETA[p.c]?CATMETA[p.c].u:"/es/"));
+    var d=pct(p);
+    var family=(p.n.replace(new RegExp('^'+p.b+'\\s+','i'),'').split(/\s+/)[0]||p.n);
+    var siblings=P.filter(function(x){return x.id!==p.id && x.b===p.b && x.c===p.c && (x.n.toLowerCase().indexOf(family.toLowerCase())>=0 || p.n.toLowerCase().indexOf((x.n.replace(new RegExp('^'+x.b+'\\s+','i'),'').split(/\s+/)[0]||'').toLowerCase())>=0)}).slice(0,8);
+    var similar=P.filter(function(x){return x.id!==p.id && x.c===p.c && !siblings.some(function(y){return y.id===x.id})}).slice(0,8);
+    var specs='<div class="detail-block"><h4>Detalles del producto</h4><p><b>Referencia:</b> '+p.id+'</p><p><b>Marca:</b> '+p.b+'</p><p><b>Categoría:</b> '+p.c+'</p><p><b>Descripción:</b> '+(p.ct||p.n)+'</p><p><b>Color registrado:</b> '+(p.col||'Consultar')+'</p><p>La ficha técnica ampliada (materiales, peso, tecnologías y superficie recomendada) se completará cuando dispongamos de los datos oficiales de cada referencia.</p></div>';
+    var stock='<div class="detail-block"><h4>Disponibilidad en tienda</h4><div class="stock-note">Consulta la disponibilidad de esta referencia y talla en Futbolmania antes de desplazarte. <b>El stock de esta demo no está conectado al inventario en tiempo real.</b><br><a href="'+link+'" target="_blank" rel="noopener">Consultar disponibilidad oficial</a></div></div>';
+    var guide='<div class="detail-block" id="size-guide"><h4>Guía de tallas</h4><p>La talla puede variar según la marca, el modelo y el tipo de calzado. Para botas, mide ambos pies en centímetros, utiliza la medida del pie más largo y compárala con la guía oficial de la marca.</p><p>Deja un pequeño margen en la puntera y prueba el calzado con los calcetines que utilizas para jugar. Esta orientación no sustituye la tabla específica del modelo.</p><a href="'+link+'" target="_blank" rel="noopener">Ver tabla oficial de tallas</a></div>';
+    var variantHtml=siblings.length?'<div class="detail-block"><h4>Otras versiones y colores</h4><p>Modelos relacionados de la misma familia detectados en el catálogo. Los colores exactos y las variantes disponibles deben confirmarse en la ficha oficial.</p><div class="related-row">'+siblings.map(function(x){return '<button class="related-item" data-open="'+x.id+'"><div class="photo">'+art(x)+'</div><b>'+x.n+'</b><small>'+x.id+'</small></button>'}).join('')+'</div></div>':'';
+    var similarHtml='<div class="detail-block"><h4>También te puede interesar</h4><div class="related-row">'+similar.map(function(x){return '<button class="related-item" data-open="'+x.id+'"><div class="photo">'+art(x)+'</div><b>'+x.n+'</b><small>'+x.b+' · '+eur(eff(x))+'</small></button>'}).join('')+'</div></div>';
+    $("#sheetP").innerHTML='<button class="iconbtn close" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="scroll g pd" style="padding-top:0"><div class="photo">'+(d>0?'<span class="pct">-'+d+'%</span>':'')+art(p)+'</div><div class="brand" style="margin-top:14px">'+p.b+'</div><h3>'+p.n+'</h3><div class="ref-code">REF. '+p.id+'</div><div class="col">'+(p.ct||"")+'</div>'+priceHtml(p)+sizes+specs+stock+guide+variantHtml+similarHtml+'</div><div class="foot g"><button class="btn block" id="addBtn">Añadir a la bolsa</button><a class="btn ghost block" target="_blank" rel="noopener" href="'+link+'">Ver en futbolmania.com</a></div>';
+    openSheet("#sheetP");
+  }
+
+  var VIEWS=["inicio","tienda","perfil","mas"];
+  function show(name){
+    if(VIEWS.indexOf(name)<0) name="inicio";
+    VIEWS.forEach(function(v){
+      var el=$("#v-"+v); el.hidden=v!==name; el.classList.remove("enter");
+      if(v===name){$$(":scope > *",el).forEach(function(c,i){c.style.setProperty("--i",i)});void el.offsetWidth;el.classList.add("enter")}
+    });
+    $$(".tab").forEach(function(t){t.dataset.go===name?t.setAttribute("aria-current","page"):t.removeAttribute("aria-current")});
+    $("#main").scrollTo({top:0});
+    if(name==="tienda") renderGrid();
+  }
+  function go(n){if(location.hash.slice(1)===n) show(n); else location.hash=n}
+  window.addEventListener("hashchange",function(){show(location.hash.slice(1))});
+
+  document.addEventListener("click",function(e){
+    var guideLink=e.target.closest("[data-size-guide]");if(guideLink){e.preventDefault();var guideTarget=$("#size-guide");if(guideTarget)guideTarget.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});return;}
+    var t=e.target, fav=t.closest("[data-fav]");
+    if(fav){e.stopPropagation();var id=fav.dataset.fav;favs[id]=!favs[id];$$('[data-fav="'+id+'"]').forEach(function(b){b.setAttribute("aria-pressed",String(!!favs[id]))});return}
+    var el=t.closest("[data-go],[data-cat],[data-sort],[data-fc],[data-fb],[data-inc],[data-dec],[data-copy],[data-open],[data-size],[data-close],#addBtn,#more,[data-brand],[data-team]");
+    if(!el) return;
+    var d=el.dataset;
+    if(d.go) go(d.go);
+    if(d.cat){cat=d.cat;brand="Todo";sort="rec";query="";$("#q").value="";$("#sort").value="rec";resetPage();renderChips();go("tienda");renderGrid()}
+    if(d.sort){cat="Todo";brand="Todo";sort=d.sort;query="";$("#q").value="";$("#sort").value=d.sort;resetPage();renderChips();go("tienda");renderGrid()}
+    if(d.brand){e.preventDefault();cat="Todo";brand=d.brand;sort="rec";query="";$("#q").value="";$("#sort").value="rec";resetPage();renderChips();go("tienda");renderGrid()}
+    if(d.team){e.preventDefault();cat="Todo";brand="Todo";sort="rec";query=d.team;$("#q").value=d.team;$("#sort").value="rec";resetPage();renderChips();go("tienda");renderGrid()}
+    if(d.fc){cat=d.fc;resetPage();renderChips();renderGrid()}
+    if(d.fb){brand=d.fb;resetPage();renderChips();renderGrid()}
+    if(el.id==="more"){shown+=24;renderGrid()}
+    if(d.open) openProduct(d.open);
+    if(d.size){curSize=d.size;$$(".size").forEach(function(s){s.setAttribute("aria-pressed",String(s===el))})}
+    if(d.close!==undefined) closeSheets();
+    if(el.id==="addBtn"){
+      if(needSize&&!curSize){toast("Elige tu talla");return}
+      var ex=cart.filter(function(l){return l.id===curP.id&&l.size===curSize})[0];
+      if(ex) ex.qty++; else cart.push({id:curP.id,size:curSize,qty:1});
+      renderCart(); fly(el); closeSheets(); toast("Añadido a la bolsa");
+    }
+    if(d.inc){cart[d.inc].qty++;renderCart()}
+    if(d.dec){cart[d.dec].qty--;if(cart[d.dec].qty<=0)cart.splice(d.dec,1);renderCart()}
+    if(d.copy){var txt=d.copy;try{navigator.clipboard.writeText(txt).then(function(){toast("Copiado: "+txt)},function(){toast(txt)})}catch(err){toast(txt)}}
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape") closeSheets();
+    if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("[data-open]")){e.preventDefault();openProduct(e.target.dataset.open)}
+  });
+  $("#openCart").addEventListener("click",function(){openSheet("#sheetC")});
+  $("#goSearch").addEventListener("click",function(){go("tienda");setTimeout(function(){$("#q").focus()},150)});
+  $("#scrim").addEventListener("click",closeSheets);
+  $("#q").addEventListener("input",function(e){query=e.target.value;resetPage();renderGrid()});
+  $("#sort").addEventListener("change",function(e){sort=e.target.value;resetPage();renderGrid()});
+  $("#sportFilter").addEventListener("change",function(e){sport=e.target.value;resetPage();renderGrid()});
+  $("#positionFilter").addEventListener("change",function(e){position=e.target.value;resetPage();renderGrid()});
+
+
+  // Selector de idioma de entrada y traducción de los elementos principales.
+  var locale="es";
+  var copy={
+    es:{welcome:"Bienvenido al fútbol.",sub:"Selecciona tu idioma para continuar.",home:"Inicio",store:"Catálogo",shops:"Tiendas",more:"Más",catalog:"Ver catálogo",search:"Buscar balones, botas, camisetas, marcas",allSports:"Todos los deportes",allPositions:"Todas las posiciones",sort:"Recomendado",sale:"Ofertas destacadas",new:"Novedades y favoritos",teams:"Compra por equipo",brands:"Tiendas de marca",categories:"Categorías",all:"Ver todas",official:"Foto oficial pendiente"},
+    ca:{welcome:"Benvingut al futbol.",sub:"Selecciona la llengua per continuar.",home:"Inici",store:"Catàleg",shops:"Botigues",more:"Més",catalog:"Veure catàleg",search:"Cerca pilotes, botes, samarretes i marques",allSports:"Tots els esports",allPositions:"Totes les posicions",sort:"Recomanat",sale:"Ofertes destacades",new:"Novetats i preferits",teams:"Compra per equip",brands:"Botigues de marca",categories:"Categories",all:"Veure-les totes",official:"Fotografia oficial pendent"},
+    en:{welcome:"Welcome to football.",sub:"Choose your language to continue.",home:"Home",store:"Catalogue",shops:"Stores",more:"More",catalog:"Browse products",search:"Search balls, boots, shirts and brands",allSports:"All sports",allPositions:"All positions",sort:"Recommended",sale:"Featured offers",new:"New arrivals & favourites",teams:"Shop by team",brands:"Brand stores",categories:"Categories",all:"View all",official:"Official photo pending"}
+  };
+  function applyLanguage(code){
+    locale=(copy[code]?code:"es");var t=copy[locale];document.documentElement.lang=locale;
+    $("#welcomeTitle").textContent=t.welcome;$("#welcomeSub").textContent=t.sub;
+    var tabNames=[t.home,(locale==="ca"?"Botiga":locale==="en"?"Shop":"Tienda"),t.store,t.more];$$(".tab-label").forEach(function(n,i){if(tabNames[i])n.textContent=tabNames[i]});
+    $("#q").placeholder=t.search;$("#sportFilter").options[0].text=t.allSports;$("#positionFilter").options[0].text=t.allPositions;$("#sort").options[0].text=t.sort;
+    var langNames={ca:"CA",es:"ES",en:"EN"};
+    $("#changeLanguage").textContent=langNames[locale];
+    // Traduce los textos fijos de navegación y portada sin tocar nombres ni descripciones de productos.
+    var fixed={
+      es:{"La tienda de fútbol más grande del mundo":"La tienda de fútbol más grande del mundo","Ofertas destacadas":"Ofertas destacadas","Novedades y favoritos":"Novedades y favoritos","Compra por equipo":"Compra por equipo","Tiendas de marca":"Tiendas de marca","Códigos de descuento":"Códigos de descuento","Aplícalos en artículos seleccionados. Toca para copiar.":"Aplícalos en artículos seleccionados. Toca para copiar.","Categorías":"Categorías","Marcas":"Marcas","Hazte socio":"Hazte socio","Precio de socio en artículos seleccionados.":"Precio de socio en artículos seleccionados.","Ver catálogo":"Ver catálogo","Ver todas":"Ver todas","Ver más productos":"Ver más productos","Tu espacio":"Tu espacio","Tu cuenta Futbolmania":"Tu cuenta Futbolmania","Pedidos, favoritos, datos personales y ventajas de socio.":"Pedidos, favoritos, datos personales y ventajas de socio.","Tiendas físicas":"Tiendas físicas","Más servicios":"Más servicios","Tu bolsa":"Tu bolsa","Pago integrado pendiente":"Pago integrado pendiente","Estoy aquí para echarte una mano":"Estoy aquí para echarte una mano","¿Qué necesitas?":"¿Qué necesitas?","Enviar":"Enviar"},
+      ca:{"La tienda de fútbol más grande del mundo":"La botiga de futbol més gran del món","Ofertas destacadas":"Ofertes destacades","Novedades y favoritos":"Novetats i preferits","Compra por equipo":"Compra per equip","Tiendas de marca":"Botigues de marca","Códigos de descuento":"Codis de descompte","Aplícalos en artículos seleccionados. Toca para copiar.":"Aplica'ls als articles seleccionats. Toca per copiar.","Categorías":"Categories","Marcas":"Marques","Hazte socio":"Fes-te soci","Precio de socio en artículos seleccionados.":"Preu de soci en articles seleccionats.","Ver catálogo":"Veure catàleg","Ver todas":"Veure-les totes","Ver más productos":"Veure més productes","Tu espacio":"El teu espai","Tu cuenta Futbolmania":"El teu compte Futbolmania","Pedidos, favoritos, datos personales y ventajas de socio.":"Comandes, preferits, dades personals i avantatges de soci.","Tiendas físicas":"Botigues físiques","Más servicios":"Més serveis","Tu bolsa":"La teva bossa","Pago integrado pendiente":"Pagament integrat pendent","Estoy aquí para echarte una mano":"Soc aquí per ajudar-te","¿Qué necesitas?":"Què necessites?","Enviar":"Enviar"},
+      en:{"La tienda de fútbol más grande del mundo":"The world's largest football store","Ofertas destacadas":"Featured offers","Novedades y favoritos":"New arrivals & favourites","Compra por equipo":"Shop by team","Tiendas de marca":"Brand stores","Códigos de descuento":"Discount codes","Aplícalos en artículos seleccionados. Toca para copiar.":"Apply to selected items. Tap to copy.","Categorías":"Categories","Marcas":"Brands","Hazte socio":"Become a member","Precio de socio en artículos seleccionados.":"Member prices on selected items.","Ver catálogo":"Browse catalogue","Ver todas":"View all","Ver más productos":"View more products","Tu espacio":"Your space","Tu cuenta Futbolmania":"Your Futbolmania account","Pedidos, favoritos, datos personales y ventajas de socio.":"Orders, favourites, personal details and member benefits.","Tiendas físicas":"Physical stores","Más servicios":"More services","Tu bolsa":"Your bag","Pago integrado pendiente":"Integrated payment pending","Estoy aquí para echarte una mano":"I'm here to help","¿Qué necesitas?":"How can I help?","Enviar":"Send"}
+    };
+    var dict=fixed[locale]||fixed.es;
+    document.querySelectorAll("h1,h2,h3,h4,p,button,small").forEach(function(el){if(el.children.length===0){if(!el.hasAttribute("data-original-text"))el.setAttribute("data-original-text",el.textContent.trim());var raw=el.getAttribute("data-original-text");if(dict[raw])el.textContent=dict[raw]}});
+    $$("[data-language]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.language===locale))});
+    try{localStorage.setItem("fm-language",locale)}catch(e){}try{sessionStorage.setItem("fm-language",locale)}catch(e){}
+  }
+  function openLanguage(){$("#languageGate").classList.remove("off")}
+  $$("[data-language]").forEach(function(b){b.addEventListener("click",function(){applyLanguage(b.dataset.language);$("#languageGate").classList.add("off")})});
+  $("#changeLanguage").addEventListener("click",openLanguage);
+  try{var saved=localStorage.getItem("fm-language")||sessionStorage.getItem("fm-language");if(saved){applyLanguage(saved);$("#languageGate").classList.add("off")}}catch(e){}
+
+  function renderFavorites(){
+    var ids=Object.keys(favs).filter(function(id){return favs[id]});
+    if($("#favCount"))$("#favCount").textContent=ids.length;
+    if($("#favoriteItems"))$("#favoriteItems").innerHTML=ids.length?ids.map(function(id,i){var p=byId(id);return p?cardHtml(p,i):""}).join(""):'<p class="note">Todavía no has guardado productos. Pulsa el corazón de cualquier artículo.</p>';
+  }
+  $("#showFavorites").addEventListener("click",function(){$("#favoritesPanel").hidden=false;renderFavorites()});
+  $("#hideFavorites").addEventListener("click",function(){$("#favoritesPanel").hidden=true});
+  function assistantReply(q){
+    var query=q.toLowerCase(), log=$("#assistantLog"), reply=document.createElement("div");reply.className="assistant-msg";
+    function say(t){reply.textContent=t;log.appendChild(reply);log.scrollTop=log.scrollHeight}
+    if(/talla|medida|numero|número|me queda|ajuste/.test(query)){
+      say("Para acertar con la talla: dime si buscas botas, camiseta, guantes o espinilleras, tu talla habitual y la marca/modelo. Compara después la guía de tallas específica de la ficha oficial: las medidas cambian entre marcas y gamas.");
+    } else if(/cambio|devolver|reembolso|defectuoso|equivocado/.test(query)){
+      say("Para una devolución o cambio: conserva el producto sin usar y su embalaje, localiza el número de pedido y revisa las condiciones oficiales. Desde esta demo no puedo crear una etiqueta ni tramitar un reembolso. Puedes iniciar la gestión aquí: https://www.futbolmania.com/es/customer/account/guestOrders/");
+    } else if(/stock|disponibilidad|agotado|hay talla|queda/.test(query)){
+      say("Puedo ayudarte a localizar el artículo y la talla, pero este catálogo de demostración no está conectado al inventario en tiempo real. Abre la ficha oficial para confirmar stock y disponibilidad antes de desplazarte o comprar.");
+    } else if(/problema|error|bug|falla|no funciona|bloque|pantalla|idioma|carrito|bolsa|pago|cuelga|abre/.test(query)){
+      if(/idioma|lengua|traduc/.test(query)) say("Si el idioma se ve mezclado, abre el selector de idioma de la cabecera y vuelve a elegirlo. Si sigue pasando, cierra y vuelve a abrir la app. Esta versión guarda la preferencia en este dispositivo.");
+      else if(/carrito|bolsa|pago/.test(query)) say("Si la bolsa no se actualiza, vuelve a Inicio y entra otra vez. Importante: esta demo todavía no procesa pagos reales; no introduzcas datos bancarios aquí. El pago integrado necesita una pasarela segura conectada por Futbolmania.");
+      else if(/imagen|foto|fotograf|no se ve|carga/.test(query)) say("Si no ves una foto: 1) comprueba la conexión; 2) recarga la pantalla; 3) abre el producto de nuevo. Muchas fichas aún no tienen imagen oficial asociada. Estamos preparando una hoja de imágenes para completar el catálogo sin dibujos ni fotos inventadas.");
+      else if(/buscador|buscar|filtro/.test(query)) say("Prueba con una palabra corta como ‘Mercurial’, ‘balón’ o ‘guantes’. Si no aparecen resultados, quita filtros de marca, deporte o posición. El catálogo actual es una selección de demostración, no el inventario completo.");
+      else say("Vamos a aislar el fallo: 1) vuelve a Inicio y repite la acción; 2) comprueba la conexión; 3) cierra y vuelve a abrir la app; 4) dime qué pantalla era, qué botón tocaste y qué mensaje aparece. Si queda en blanco, prueba a recargar. No puedo leer los registros de tu móvil desde esta demo.");
+    } else if(/pedido|env[ií]o|seguimiento|devoluci[oó]n|entrega|transport/.test(query)){
+      say("Para consultar un pedido, su seguimiento o una devolución, entra en tu cuenta oficial o usa el seguimiento de pedidos. Desde esta demo no puedo consultar pedidos ni datos personales: https://www.futbolmania.com/es/customer/account/guestOrders/");
+    } else if(/recogida|tienda|click.?and.?collect/.test(query)){
+      say("La recogida en tienda depende de la disponibilidad y de las condiciones del pedido. Revisa la opción de entrega al finalizar la compra en la tienda oficial. Si me dices qué tienda te interesa, te ayudo a localizarla.");
+    } else if(/pago|tarjeta|bizum|paypal/.test(query)){
+      say("Puedo orientarte, pero esta versión de prueba no cobra ni almacena tarjetas. Para pagar, utiliza únicamente el proceso seguro de la tienda oficial de Futbolmania. El pago dentro de esta app requiere integración autorizada.");
+    } else {
+      var matches=P.filter(function(p){return (p.n+" "+p.b+" "+p.c+" "+p.ct).toLowerCase().indexOf(query)>-1});
+      if(/futsal|sala|indoor/.test(query))matches=P.filter(function(p){return p.c==="Fútbol sala"||/sala|indoor|lnfs/.test(p.n+" "+p.ct)});
+      else if(/guante|portero|goalkeeper/.test(query))matches=P.filter(function(p){return p.c==="Porteros"});
+      else if(/bota|c[eé]sped|cesped|ag-pro|artificial/.test(query))matches=P.filter(function(p){return p.c==="Botas"||p.c==="Multitaco"});
+      else if(/bal[oó]n/.test(query))matches=P.filter(function(p){return p.c==="Balones"});
+      else if(/camiseta|equipaci[oó]n/.test(query))matches=P.filter(function(p){return p.c==="Camisetas"});
+      if(matches.length){say("He encontrado "+matches.length+" coincidencias en el catálogo de muestra. Toca un producto para abrir su ficha:");var wrap=document.createElement("div");wrap.className="assistant-msg";wrap.innerHTML=matches.slice(0,4).map(function(p){return '<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b>'+p.b+' · '+p.n+'</b><br>'+eur(eff(p))+' <button data-assistant-product="'+p.id+'" style="text-decoration:underline;font-weight:800">Ver producto</button></div>'}).join("");log.appendChild(wrap)}
+      else say("Cuéntame un poco más y lo vemos. Puedo ayudarte con búsquedas, tallas y categorías; también con problemas de navegación, idioma, bolsa, pedidos, envíos, devoluciones o recogida. Para datos reales de pedidos o stock hay que conectar tu cuenta y el catálogo oficial.");
+    }
+    log.scrollTop=log.scrollHeight;
+  }
+  function openHelper(){$("#assistantPanel").classList.add("on");$("#assistantNudge").classList.remove("on")}
+  $("#assistantLaunch").addEventListener("click",function(){$("#assistantPanel").classList.toggle("on");$("#assistantNudge").classList.remove("on")});$("#assistantClose").addEventListener("click",function(){$("#assistantPanel").classList.remove("on")});
+  $("#assistantForm").addEventListener("submit",function(e){e.preventDefault();var input=$("#assistantQuery"),q=input.value.trim();if(!q)return;var m=document.createElement("div");m.className="assistant-msg user";m.textContent=q;$("#assistantLog").appendChild(m);input.value="";assistantReply(q)});
+  $$ ("[data-assist]").forEach(function(b){b.addEventListener("click",function(){var q=b.dataset.assist;$("#assistantQuery").value=q;$("#assistantForm").requestSubmit()})});
+  $("#assistantLog").addEventListener("click",function(e){var b=e.target.closest("[data-assistant-product]");if(b)openProduct(b.dataset.assistantProduct)});
+  // Avatar vectorial FM, independiente del logo de cabecera.
+  $("#assistantNudge").addEventListener("click",openHelper);
+  var nudges=["¿Buscas unas botas para tu superficie? Te ayudo a elegir.","¿Tienes dudas con un pedido, envío o devolución? Pregúntame.","Si algo de la app no funciona como esperas, cuéntamelo y lo revisamos.","También puedo ayudarte a encontrar equipación por deporte, marca o posición."];
+  var nudgeIndex=0;setInterval(function(){if(document.hidden||$("#assistantPanel").classList.contains("on"))return;var n=$("#assistantNudge");n.textContent=nudges[nudgeIndex++%nudges.length];n.classList.add("on");setTimeout(function(){n.classList.remove("on")},11000)},300000);
+  // Copia local del logotipo en el botón circular.
+  document.addEventListener("click",function(e){if(e.target.closest("[data-fav]"))setTimeout(renderFavorites,0)});
+  renderFavorites();
+  renderChips(); renderGrid(); renderHome(); renderCart();
+  show(location.hash.slice(1)||"inicio");
+})();
+</script>

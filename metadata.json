@@ -1,0 +1,8 @@
+{
+  "name": "Futbolmania",
+  "description": "Tienda oficial de fútbol en tu móvil: botas, balones, camisetas, porteros, fútbol sala, compra en app, disponibilidad en tienda y asistente inteligente.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

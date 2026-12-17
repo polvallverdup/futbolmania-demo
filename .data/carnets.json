@@ -1,0 +1,23 @@
+[
+  {
+    "carnetNumber": "FM-2026-1001",
+    "holderName": "Socio Futbolmania 01",
+    "holderEmail": null,
+    "status": "active",
+    "issuedAt": "2026-01-15T10:00:00.000Z"
+  },
+  {
+    "carnetNumber": "FM-2026-1002",
+    "holderName": "Socio Futbolmania 02",
+    "holderEmail": null,
+    "status": "active",
+    "issuedAt": "2026-01-15T10:00:00.000Z"
+  },
+  {
+    "carnetNumber": "FM-2026-1003",
+    "holderName": "Socio Futbolmania 03",
+    "holderEmail": null,
+    "status": "active",
+    "issuedAt": "2026-01-15T10:00:00.000Z"
+  }
+]
